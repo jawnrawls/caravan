@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CARAVAN by RAJ PATEL</title>
+
+<style>
+    :root {
+        --sand: #F4E2C8;
+        --sun: #F2B84B;
+        --sun-deep: #D9902D;
+        --sky: #7BB1D6;
+        --sky-deep: #4E7FA3;
+        --clay: #C96A4B;
+        --mesa: #6D4A3B;
+        --wood: #8C6B4F;
+        --trail: #C7A666;
+        --night: #1E2430;
+        --ink: #1B1B1B;
+        --paper: #FFF7EA;
+        --mint: #7EC58A;
+        --rose: #E57B6F;
+        --violet: #9B7FB2;
+        --slate: #6F6B73;
+
+        --ui-bg: #FFF1DA;
+        --ui-border: #D6B58C;
+        --ui-shadow: rgba(30, 36, 48, 0.18);
+        --btn-primary: #F2B84B;
+        --btn-primary-text: #1B1B1B;
+        --btn-secondary: #E6D1B3;
+        --btn-secondary-text: #1B1B1B;
+        --btn-danger: #E57B6F;
+        --btn-danger-text: #1B1B1B;
+        --chip-bg: #FFF7EA;
+        --chip-border: #D6B58C;
+        --chip-text: #3B2A1F;
+
+        --bg-overlay: rgba(255, 241, 218, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+        background: #2A231E;
+        color: var(--ink);
+        font-family: 'Trebuchet MS', 'Verdana', system-ui, sans-serif;
+        font-size: 14px;
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+    }
+
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+    #uiLayer {
+        position: absolute; inset: 0; z-index: 10;
+        display: flex; flex-direction: column; justify-content: space-between;
+        pointer-events: none;
+    }
+
+    .hud-top, .hud-bottom {
+        pointer-events: auto;
+        background: var(--ui-bg);
+        border: 2px solid var(--ui-border);
+        box-shadow: 0 8px 24px var(--ui-shadow);
+        padding: 10px 12px;
+        display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .hud-top { border-bottom: 3px solid var(--sun-deep); }
+    .hud-bottom { border-top: 3px solid var(--sun-deep); flex-direction: column; gap: 8px; }
+
+    .brand {
+        display: flex; gap: 10px; align-items: center;
+    }
+    .brand-badge {
+        background: var(--sun);
+        color: var(--ink);
+        font-weight: 800;
+        letter-spacing: 1px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 2px solid var(--sun-deep);
+        text-transform: uppercase;
+        font-size: 12px;
+    }
+    .location-chip {
+        background: var(--chip-bg);
+        border: 2px solid var(--chip-border);
+        color: var(--chip-text);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .chip-row {
+        display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    }
+    .chip {
+        background: var(--chip-bg);
+        border: 2px solid var(--chip-border);
+        color: var(--chip-text);
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .chip.warn { background: #FFE1DC; border-color: #E57B6F; }
+    .chip.good { background: #E5F6E9; border-color: #7EC58A; }
+
+    .meters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+    @media (min-width: 700px) {
+        .meters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .meter {
+        background: var(--paper);
+        border: 2px solid var(--ui-border);
+        border-radius: 10px;
+        padding: 6px;
+    }
+    .meter-label { font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--slate); }
+    .meter-value { font-size: 13px; font-weight: 800; color: var(--ink); display: flex; align-items: baseline; gap: 6px; }
+    .meter-sub { font-size: 10px; color: var(--slate); }
+    .meter-bar {
+        width: 100%; height: 8px; background: #EFE3D1;
+        border: 1px solid var(--ui-border); border-radius: 6px; overflow: hidden;
+        margin-top: 4px;
+    }
+    .meter-fill { height: 100%; transition: width 0.2s; }
+
+    .big-action-row {
+        width: 100%;
+        display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .btn {
+        font: inherit; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+        padding: 12px 16px; border-radius: 10px; border: 2px solid transparent;
+        cursor: pointer; transition: transform .05s, box-shadow .1s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+        background: var(--btn-primary); color: var(--btn-primary-text);
+        border-color: var(--sun-deep);
+        box-shadow: 0 6px 0 var(--sun-deep);
+    }
+    .btn-secondary {
+        background: var(--btn-secondary); color: var(--btn-secondary-text);
+        border-color: #CBB08C;
+        box-shadow: 0 6px 0 #CBB08C;
+    }
+    .btn-danger {
+        background: var(--btn-danger); color: var(--btn-danger-text);
+        border-color: #C55A4E;
+        box-shadow: 0 6px 0 #C55A4E;
+    }
+    .btn-small { padding: 6px 10px; font-size: 11px; }
+
+    .status-strip {
+        width: 100%;
+        background: var(--paper);
+        border: 2px dashed var(--ui-border);
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--ink);
+    }
+
+    .modal-container {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(0,0,0,0.4);
+        pointer-events: auto;
+        opacity: 0; transition: opacity 0.2s; z-index: -1;
+    }
+    .modal-container.active { opacity: 1; z-index: 100; }
+    .modal {
+        background: var(--bg-overlay);
+        border: 3px solid var(--ui-border);
+        border-radius: 14px;
+        padding: 16px;
+        width: 94%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+        border-bottom: 2px dashed var(--ui-border);
+        padding-bottom: 8px; margin-bottom: 10px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-title {
+        font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: var(--ink);
+        font-size: 16px;
+    }
+    .modal-sub { font-size: 12px; color: var(--slate); }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .tab-btn {
+        background: var(--btn-secondary); border: 2px solid #CBB08C;
+        padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 11px; text-transform: uppercase;
+    }
+    .tab-btn.active { background: var(--btn-primary); border-color: var(--sun-deep); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; font-size: 10px; color: var(--slate); padding-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    td { padding: 6px 4px; border-top: 1px dashed rgba(0,0,0,0.08); }
+
+    .event-option {
+        width: 100%;
+        background: var(--btn-secondary);
+        border: 2px solid #CBB08C;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+        text-align: center;
+    }
+    .event-option.primary { background: var(--btn-primary); border-color: var(--sun-deep); }
+    .event-option.danger { background: var(--btn-danger); border-color: #C55A4E; }
+
+    #flashMessage {
+        position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+        background: #FFF7EA; border: 2px solid var(--sun-deep);
+        padding: 10px 14px; border-radius: 10px;
+        font-weight: 900; text-transform: uppercase; letter-spacing: .5px;
+        opacity: 0; transition: opacity 0.2s; z-index: 200;
+    }
+
+    #travelControls {
+        position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+        background: var(--ui-bg); border: 2px solid var(--ui-border);
+        padding: 8px; border-radius: 12px;
+        display: none; gap: 8px; z-index: 15; pointer-events: auto;
+        box-shadow: 0 10px 24px var(--ui-shadow);
+    }
+
+    .posture-btn { font-size: 11px; padding: 8px 10px; border: 2px solid #CBB08C; background: var(--btn-secondary); border-radius: 10px; font-weight: 800; text-transform: uppercase; }
+    .posture-btn.active { background: var(--btn-primary); border-color: var(--sun-deep); }
+
+    #ledgerScreen {
+        position: absolute; inset: 0; z-index: 500;
+        background: #F7EBD8;
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+        transition: opacity 1s;
+    }
+    .ledger-paper {
+        max-width: 560px; padding: 26px;
+        border: 3px solid var(--ui-border);
+        border-radius: 12px;
+        background: #FFF7EA;
+        color: var(--ink);
+        line-height: 1.6; font-size: 14px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        position: relative;
+        text-align: left;
+    }
+    .creator-banner {
+        text-align: center;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--sun);
+        border: 3px solid var(--sun-deep);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin-bottom: 14px;
+        box-shadow: 0 6px 0 var(--sun-deep);
+    }
+
+    .hint { font-size: 11px; color: var(--slate); }
+
+    .modal, .modal * , .ledger-paper, .ledger-paper * {
+        user-select: text; -webkit-user-select: text;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="uiLayer">
+    <div class="hud-top">
+        <div class="brand">
+            <div class="brand-badge">Caravan</div>
+            <div class="location-chip" id="hudLocation">—</div>
+        </div>
+        <div class="chip-row">
+            <span class="chip" id="hudDay">Day —</span>
+            <span class="chip" id="hudWeather">—</span>
+            <span class="chip" id="hudRep">Reputation —</span>
+        </div>
+        <div class="chip-row">
+            <span class="chip" id="hudSaveStatus">Local Mode</span>
+            <span class="chip" id="hudDebt">Debt —</span>
+            <button class="btn btn-secondary btn-small" onclick="UI.openIntel()">Intel</button>
+        </div>
+    </div>
+
+    <div class="hud-bottom">
+        <div class="meters">
+            <div class="meter">
+                <div class="meter-label">Silver</div>
+                <div class="meter-value"><span id="hudSilver">—</span><span class="meter-sub">s</span></div>
+                <div class="meter-bar"><div id="barSilver" class="meter-fill" style="width:0%; background: var(--sun);"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-label">Water</div>
+                <div class="meter-value"><span id="hudWater">—</span><span class="meter-sub" id="hudWaterDrain"></span></div>
+                <div class="meter-bar"><div id="barWater" class="meter-fill" style="width:0%; background: var(--sky);"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-label">Wagon</div>
+                <div class="meter-value"><span id="hudCond">—</span><span class="meter-sub" id="hudCondDrain"></span></div>
+                <div class="meter-bar"><div id="barCond" class="meter-fill" style="width:0%; background: var(--wood);"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-label">Morale</div>
+                <div class="meter-value"><span id="hudMorale">—</span></div>
+                <div class="meter-bar"><div id="barMorale" class="meter-fill" style="width:0%; background: var(--mint);"></div></div>
+            </div>
+            <div class="meter">
+                <div class="meter-label">Cargo</div>
+                <div class="meter-value"><span id="hudCargo">—</span></div>
+                <div class="meter-bar"><div id="barCargo" class="meter-fill" style="width:0%; background: var(--clay);"></div></div>
+            </div>
+        </div>
+
+        <div class="status-strip" id="statusLabel">Tap a destination to travel.</div>
+
+        <div class="big-action-row">
+            <button class="btn btn-primary" onclick="UI.openMarket()">Visit Town</button>
+            <button class="btn btn-secondary" onclick="UI.setBottomStatus('Tap a destination to travel.')">Plan Route</button>
+        </div>
+    </div>
+</div>
+
+<div id="travelControls">
+    <button id="btnPostureLayLow" class="posture-btn" onclick="Game.setPosture('LAY_LOW')">Lay Low</button>
+    <button id="btnPostureSteady" class="posture-btn active" onclick="Game.setPosture('STEADY')">Steady</button>
+    <button id="btnPosturePush" class="posture-btn" onclick="Game.setPosture('PUSH')">Push Hard</button>
+</div>
+
+<div id="modalMarket" class="modal-container"><div class="modal" id="marketContent"></div></div>
+<div id="modalPreview" class="modal-container"><div class="modal" id="previewContent"></div></div>
+<div id="modalEvent" class="modal-container"><div class="modal" id="eventContent"></div></div>
+<div id="modalIntel" class="modal-container"><div class="modal" id="intelContent"></div></div>
+<div id="modalGameOver" class="modal-container"><div class="modal" id="gameOverContent"></div></div>
+
+<div id="flashMessage"></div>
+
+<div id="ledgerScreen">
+    <div class="ledger-paper">
+        <div class="creator-banner">CREATED BY RAJ PATEL</div>
+        <h2 style="text-align:center; margin-bottom: 12px;">Caravan Manifest</h2>
+        <p><strong>Destination:</strong> The Checkerboard Jurisdiction, NW New Mexico.</p>
+        <p style="margin-top: 10px;"><strong>Inheritance:</strong> One weathered wagon. 30 water. 100 silver.</p>
+        <p style="margin-top: 10px;"><strong>What matters:</strong></p>
+        <ul style="margin-left: 20px; margin-top: 5px;">
+            <li>Water drains while you travel.</li>
+            <li>Wagon condition and morale decay over time.</li>
+            <li>Route posture changes speed, risk, and water cost.</li>
+            <li>Decisions are final. The desert collects.</li>
+        </ul>
+
+        <div style="text-align:center; margin-top: 20px;">
+            <div id="ledgerChoices"></div>
+            <div id="ledgerLoader" class="hint">Syncing cloud state…</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // ======================================================================
+    const CONSTANTS = {
+        ITEMS: ['WATER','SALT','TURQUOISE','COPPER','PEYOTE','WOOL','CHILI'],
+        LEGALITY: { WATER: 'LEGAL', SALT: 'LEGAL', TURQUOISE: 'LEGAL', COPPER: 'LEGAL', PEYOTE: 'ILLEGAL', WOOL: 'LEGAL', CHILI: 'LEGAL' },
+        PROPS: { WATER: {w: 1}, SALT: {w: 1}, TURQUOISE: {w: 1}, COPPER: {w: 2}, PEYOTE: {w: 1}, WOOL: {w: 2}, CHILI: {w: 1} },
+        TRAVEL_SPEED_BASE: 28.0,
+        WEATHER_MIN_DURATION: 45,
+        WEATHER_MAX_DURATION: 110,
+        TERRAINS: {
+            'highway':    { speed: 1.3, ev_rate: 0.6, h2o_rate: 0.7, color: '#6F6B73', width: 3 },
+            'desert':     { speed: 0.8, ev_rate: 1.3, h2o_rate: 1.4, color: '#C7A666', width: 1.5 },
+            'canyon':     { speed: 0.6, ev_rate: 1.0, h2o_rate: 1.0, color: '#C96A4B', width: 2 },
+            'mountain':   { speed: 0.5, ev_rate: 0.8, h2o_rate: 1.2, color: '#2A231E', width: 1.5 },
+            'river_road': { speed: 1.0, ev_rate: 0.7, h2o_rate: 0.5, color: '#4E7FA3', width: 2 },
+            'trail':      { speed: 0.7, ev_rate: 1.5, h2o_rate: 1.6, color: '#B8734D', width: 1 },
+            'lava_field': { speed: 0.4, ev_rate: 1.8, h2o_rate: 1.8, color: '#14120F', width: 1.5 }
+        },
+        REP_TIERS: { HOSTILE: -20, UNWELCOME: -10, NEUTRAL: 0, FRIENDLY: 15, TRUSTED: 30, ALLIED: 50 },
+        CREW: {
+            guard:  { cost: 15, hire: 80, max: 3, desc: '-30% raid loss' },
+            scout:  { cost: 10, hire: 60, max: 1, desc: 'Auto-scouts routes' },
+            driver: { cost: 12, hire: 70, max: 2, desc: '-12% water usage' },
+            medic:  { cost: 8,  hire: 50, max: 1, desc: '-40% wagon decay' }
+        },
+        WEATHER: {
+            clear: { spd: 1.0, h2o: 1.0, ev: 1.0, spoil: 1.0 },
+            dust:  { spd: 0.8, h2o: 1.2, ev: 1.3, spoil: 1.2 },
+            storm: { spd: 0.5, h2o: 1.5, ev: 1.6, spoil: 1.0 },
+            heat:  { spd: 0.9, h2o: 1.8, ev: 0.9, spoil: 2.0 }
+        },
+        COLORS: { PUEBLO: '#D9902D', NOMAD: '#C96A4B', FED: '#6F6B73', CHECKERBOARD: '#8C7A5C' }
+    };
+
+    const MathUtils = {
+        clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
+        lerp: (a, b, t) => a + (b - a) * t,
+        dist: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1),
+        randInt: (min, max) => Math.floor(min + Math.random() * (max - min + 1)),
+        randFloat: (min, max) => min + Math.random() * (max - min)
+    };
+
+    const RepUtils = {
+        normalize: (val) => Number.isFinite(val) ? val : 0,
+        getTier: (val) => {
+            const v = RepUtils.normalize(val);
+            if (v <= CONSTANTS.REP_TIERS.HOSTILE) return 'HOSTILE';
+            if (v <= CONSTANTS.REP_TIERS.UNWELCOME) return 'UNWELCOME';
+            if (v < CONSTANTS.REP_TIERS.FRIENDLY) return 'NEUTRAL';
+            if (v < CONSTANTS.REP_TIERS.TRUSTED) return 'FRIENDLY';
+            if (v < CONSTANTS.REP_TIERS.ALLIED) return 'TRUSTED';
+            return 'ALLIED';
+        },
+        getPriceMult: (tier) => ({ HOSTILE: 999, UNWELCOME: 1.3, NEUTRAL: 1.0, FRIENDLY: 0.9, TRUSTED: 0.8, ALLIED: 0.7 }[tier] || 1.0),
+        getFactionRep: (player, faction) => {
+            if (!player || !player.reputation) return 0;
+            if (faction === 'CHECKERBOARD') {
+                const n = RepUtils.normalize(player.reputation.NOMAD);
+                const f = RepUtils.normalize(player.reputation.FED);
+                return Math.floor((n + f) / 2);
+            }
+            return RepUtils.normalize(player.reputation[faction]);
+        }
+    };
+
+    // ======================================================================
+    // 2. PROCEDURAL AUDIO SYSTEM
+    // ======================================================================
+    const AudioSys = {
+        ctx: null, windGain: null, filter: null, lfo: null, initialized: false,
+        init() {
+            if (this.initialized) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+                const bufferSize = 2 * this.ctx.sampleRate;
+                const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = noiseBuffer; noise.loop = true;
+
+                this.filter = this.ctx.createBiquadFilter();
+                this.filter.type = 'lowpass'; this.filter.frequency.value = 400;
+
+                this.lfo = this.ctx.createOscillator();
+                this.lfo.type = 'sine'; this.lfo.frequency.value = 0.1;
+                const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 300;
+                this.lfo.connect(lfoGain); lfoGain.connect(this.filter.frequency);
+
+                this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0.0;
+
+                noise.connect(this.filter); this.filter.connect(this.windGain); this.windGain.connect(this.ctx.destination);
+                noise.start(); this.lfo.start(); this.initialized = true;
+                this.windGain.gain.linearRampToValueAtTime(0.15, this.ctx.currentTime + 3);
+            } catch (e) { console.warn("Web Audio API blocked."); }
+        },
+        resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+        setWeatherIntensity(weatherStr) {
+            if (!this.initialized) return;
+            let targetFreq = 400, targetVol = 0.15, lfoRate = 0.1;
+            if (weatherStr === 'storm') { targetFreq = 1200; targetVol = 0.4; lfoRate = 0.5; }
+            else if (weatherStr === 'dust') { targetFreq = 800; targetVol = 0.25; lfoRate = 0.3; }
+            else if (weatherStr === 'heat') { targetFreq = 200; targetVol = 0.1; lfoRate = 0.05; }
+            this.filter.frequency.linearRampToValueAtTime(targetFreq, this.ctx.currentTime + 2);
+            this.windGain.gain.linearRampToValueAtTime(targetVol, this.ctx.currentTime + 2);
+            this.lfo.frequency.linearRampToValueAtTime(lfoRate, this.ctx.currentTime + 2);
+        },
+        playClick() {
+            if (!this.initialized) return;
+            const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(400, this.ctx.currentTime + 0.05);
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.05);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(); osc.stop(this.ctx.currentTime + 0.05);
+        }
+    };
+    document.addEventListener('click', (e) => {
+        AudioSys.init();
+        AudioSys.resume();
+        const btn = e.target && (e.target.closest ? e.target.closest('button') : (e.target.tagName === 'BUTTON' ? e.target : null));
+        if (btn) AudioSys.playClick();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!window.UI || !window.Game) return;
+        if (UI.activeModalId === 'modalPreview') {
+            UI.toggleModal('modalPreview', false);
+            Game.setState('MAP');
+            UI.setBottomStatus('Tap a destination to travel.');
+        } else if (UI.activeModalId === 'modalMarket') {
+            UI.leaveMarket();
+        } else if (UI.activeModalId === 'modalIntel') {
+            UI.toggleModal('modalIntel', false);
+        } else if (UI.activeModalId === 'modalEvent' && Game.strandedActive) {
+            // Do nothing: stranded requires explicit choice
+        }
+    });
+
+    // ======================================================================
+    // 3. STORAGE SYSTEM (localStorage)
+    // ======================================================================
+    const StorageSys = {
+        key: 'caravan_s11_save',
+        _saveQueued: false,
+        _lastSaveTime: 0,
+        _minIntervalMs: 1200,
+        async init() {
+            console.log("%c[Caravan S11] Local mode with localStorage saves", "color:#D9902D; font-weight:bold");
+            return true;
+        },
+        async loadState() {
+            try {
+                const raw = localStorage.getItem(this.key);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                console.warn("Load failed (localStorage blocked or corrupted).");
+                return null;
+            }
+        },
+        triggerAutoSave() {
+            const now = Date.now();
+            if (now - this._lastSaveTime < this._minIntervalMs) {
+                if (!this._saveQueued) {
+                    this._saveQueued = true;
+                    setTimeout(() => { this._saveQueued = false; this.performSave(); }, this._minIntervalMs);
+                }
+                return;
+            }
+            this.performSave();
+        },
+        async performSave() {
+            if (!Game || !Game.player) return;
+            try {
+                const payload = {
+                    player: Game.player.serialize(),
+                    day: Game.day,
+                    gameTimeMinutes: Game.gameTimeMinutes,
+                    weather: Game.weather,
+                    weatherDuration: Game.weatherDuration,
+                    globalEconomy: Game.globalEconomy,
+                    strandedCount: Game.strandedCount,
+                    routes: Game.routes.map(r => ({ a: r.a.name, b: r.b.name, fedHeat: r.fedHeat, banditHeat: r.banditHeat, bribeCost: r.bribeCost, lastScouted: r.lastScouted, terrain: r.terrain, faction: r.faction, enforcement: r.enforcement })),
+                    settlements: Game.settlements.map(s => ({
+                        name: s.name, inventory: s.inventory, basePrices: s.basePrices, demand: s.demand, rumors: s.rumors,
+                        embargoTimer: s.embargoTimer, priceHistory: s.priceHistory, lastContractDay: s.lastContractDay
+                    }))
+                };
+                localStorage.setItem(this.key, JSON.stringify(payload));
+                this._lastSaveTime = Date.now();
+                const el = document.getElementById('hudSaveStatus');
+                if (el) { el.innerText = 'Saved'; setTimeout(()=>{ el.innerText='Local Mode'; }, 900); }
+            } catch (e) {
+                console.warn("Save failed (localStorage blocked).");
+            }
+        },
+        clearSave() {
+            try { localStorage.removeItem(this.key); } catch (e) {}
+        }
+    };
+
+    window.addEventListener('beforeunload', () => StorageSys.performSave());
+
+    // ======================================================================
+    // 4. GAME MODELS (Classes)
+    // ======================================================================
+    class Contract {
+        constructor(origin, dest, item, qty, pay, repBonus, faction, isUrgent, tripsRemaining) {
+            this.origin = origin; this.dest = dest; this.item = item; this.qty = qty;
+            this.pay = pay; this.repBonus = repBonus; this.faction = faction; this.isUrgent = isUrgent;
+            this.tripsRemaining = tripsRemaining !== undefined ? tripsRemaining : (isUrgent ? 1 : 3);
+        }
+        canDeliver(player, locName) { return locName === this.dest && (player.inventory[this.item] || 0) >= this.qty; }
+        complete(player) {
+            player.inventory[this.item] -= this.qty;
+            let finalPay = this.pay;
+            if (CONSTANTS.LEGALITY[this.item] === 'ILLEGAL') {
+                const hRoutes = Game.routes.filter(r => r.faction === 'FED' && r.enforcement === 'HIGH');
+                if (hRoutes.length >= 2) finalPay = Math.floor(finalPay * 1.4);
+            }
+            if (player.debt > 0) {
+                const loc = Game.settlements.find(s => s.name === Game.player.loc.name);
+                if (loc && loc.faction === 'FED') {
+                    const garnish = Math.floor(finalPay * 0.2);
+                    finalPay -= garnish;
+                    player.debt = Math.max(0, player.debt - garnish);
+                    UI.triggerFlash('Wage Garnishment: -' + garnish + 's');
+                }
+            }
+            player.silver += finalPay;
+            const bonus = (this.faction === 'NOMAD' && player.smugglerLevel > 0) ? this.repBonus * 2 : this.repBonus;
+            player.updateRep(this.faction, bonus);
+            if (CONSTANTS.LEGALITY[this.item] === 'LEGAL') Game.globalEconomy.formalVol += this.qty;
+        }
+        summary() { return this.qty + 'x ' + this.item + ' → ' + this.dest + ' (+' + this.pay + 's, +' + this.repBonus + ' rep) ' + (this.isUrgent ? 'RUSH' : ''); }
+    }
+
+    class Route {
+        constructor(a, b, terrain, tag, faction, enf) {
+            this.a = a; this.b = b; this.terrain = terrain; this.tag = tag; this.faction = faction; this.enforcement = enf;
+            this.lastScouted = 0; this.fedHeat = 0; this.banditHeat = 0;
+            this.bribeCost = 150;
+        }
+        get terrainData() { return CONSTANTS.TERRAINS[this.terrain]; }
+        getOther(s) { return s === this.a ? this.b : this.a; }
+        updateDistances(w, h) {
+            this.pixelDist = MathUtils.dist(this.a.getX(w), this.a.getY(h), this.b.getX(w), this.b.getY(h));
+            this.baseWaterCost = Math.floor(this.pixelDist * 0.08 * this.terrainData.h2o_rate);
+            this.baseDanger = (this.terrainData.ev_rate + this.terrainData.h2o_rate + (1.0 / Math.max(0.3, this.terrainData.speed))) / 3.0;
+        }
+        isSafePassage(rep) { return (rep[this.faction] || 0) >= CONSTANTS.REP_TIERS.ALLIED; }
+        getEffectiveDanger(rep) {
+            if (this.isSafePassage(rep)) return this.baseDanger * 0.3;
+            const tier = RepUtils.getTier(rep[this.faction] || 0);
+            if (tier === 'HOSTILE') return this.baseDanger * 2.0;
+            if (tier === 'UNWELCOME') return this.baseDanger * 1.5;
+            return this.baseDanger;
+        }
+        decayHeat(ticks) {
+            this.fedHeat = Math.max(0, this.fedHeat - 0.05 * ticks);
+            this.banditHeat = Math.max(0, this.banditHeat - 0.03 * ticks);
+            if (this.bribeCost > 150) this.bribeCost = Math.max(150, this.bribeCost - 5 * ticks);
+        }
+        changeControl(newFaction, newTerrain) {
+            this.faction = newFaction;
+            if (newTerrain) { this.terrain = newTerrain; this.updateDistances(Game.width, Game.height); }
+        }
+    }
+
+    class Settlement {
+        constructor(name, faction, specialty, nx, ny, pop, desc, buysHigh, buysLow, specGoods) {
+            this.name = name; this.faction = faction; this.specialty = specialty;
+            this.nx = nx; this.ny = ny; this.pop = pop; this.desc = desc;
+            this.buysHigh = buysHigh; this.buysLow = buysLow; this.specGoods = specGoods;
+
+            this.routes = []; this.rumors = []; this.contracts = [];
+            this.inventory = {}; this.basePrices = {}; this.demand = {}; this.priceHistory = {};
+
+            CONSTANTS.ITEMS.forEach(i => { this.inventory[i] = 30; this.basePrices[i] = 15; this.demand[i] = 1.0; this.priceHistory[i] = []; });
+            this.inventory.WATER = 999; this.basePrices.WATER = 2;
+            this.embargoTimer = 0;
+            this.contractsGenerated = false;
+            this.lastContractDay = 0;
+        }
+
+        getX(w) { return 30 + this.nx * (w - 60); }
+        getY(h) { return 50 + (1 - this.ny) * (h - 100); }
+
+        tuneEconomy() {
+            this.inventory[this.specialty] = 80 + this.pop * 2; this.basePrices[this.specialty] = 3;
+            this.buysHigh.forEach(i => { this.inventory[i] = MathUtils.randInt(2, 12); this.basePrices[i] = MathUtils.randInt(18, 28); this.demand[i] = 1.4; });
+            this.buysLow.forEach(i => { if (i !== this.specialty) { this.inventory[i] = 40 + MathUtils.randInt(0, 30); this.basePrices[i] = MathUtils.randInt(4, 8); } });
+
+            if (['WHITE SANDS', 'ROSWELL', 'T OR C'].includes(this.name)) this.basePrices.WATER = 4;
+            if (['ALBUQUERQUE', 'SOCORRO'].includes(this.name)) this.basePrices.WATER = 1;
+
+            if (this.faction === 'FED') { this.inventory.PEYOTE = 0; this.basePrices.PEYOTE = 50; }
+            else if (this.specialty === 'PEYOTE') { this.inventory.PEYOTE = 60; this.basePrices.PEYOTE = 5; }
+            else { this.inventory.PEYOTE = MathUtils.randInt(0, 8); this.basePrices.PEYOTE = 15; }
+        }
+
+        getPrice(item, player, isBuy) {
+            const inv = this.inventory[item] || 0;
+            const sf = MathUtils.clamp(40.0 / Math.max(1, inv), 0.5, 2.5);
+            let p = (this.basePrices[item] || 15) * (this.demand[item] || 1.0) * sf;
+            const rm = RepUtils.getPriceMult(RepUtils.getTier(RepUtils.getFactionRep(player, this.faction)));
+            if (rm >= 999) return 9999; p *= rm;
+            if (this.faction === 'FED') {
+                if (player.smugglerLevel > 0) p *= (isBuy ? 1.2 : 0.8);
+                if (player.debt > 0 && !isBuy) p *= 0.8;
+            }
+            if (!isBuy) p *= 0.7;
+            if (isBuy && this.buysLow.includes(item)) p *= 0.7;
+            if (!isBuy && this.buysHigh.includes(item)) p *= 1.4;
+            return Math.max(1, Math.floor(p));
+        }
+
+        transact(item, qty) {
+            this.inventory[item] -= qty;
+            const vol = this.faction === 'NOMAD' ? 0.04 : (this.faction === 'FED' ? 0.005 : (this.faction === 'CHECKERBOARD' ? 0.02 : 0.015));
+            const abs = Math.abs(qty);
+            const sign = Math.sign(qty) || 1;
+            const delta = vol * sign * Math.log2(1 + abs);
+            this.demand[item] = MathUtils.clamp(this.demand[item] + delta, 0.3, 4.0);
+        }
+
+        simulateTime(ticks) {
+            if (this.embargoTimer > 0) this.embargoTimer = Math.max(0, this.embargoTimer - (ticks / 24));
+            CONSTANTS.ITEMS.forEach(i => {
+                if (i === 'WATER') return;
+                const drift = this.faction === 'NOMAD' ? 0.015 : (this.faction === 'FED' ? 0.002 : 0.006);
+                if (this.demand[i] > 1.0) this.demand[i] -= drift * ticks;
+                else if (this.demand[i] < 1.0) this.demand[i] += drift * ticks;
+                this.demand[i] = MathUtils.clamp(this.demand[i], 0.3, 4.0);
+
+                if (Math.random() < 0.06 * ticks) this.inventory[i] = Math.min(200, this.inventory[i] + (i === this.specialty ? 10 : 2));
+                if (i !== this.specialty && Math.random() < 0.04 * ticks) this.inventory[i] = Math.max(0, this.inventory[i] - 1);
+            });
+            this.rumors = this.rumors.filter(r => r.age < 6);
+            this.rumors.forEach(r => r.age++);
+        }
+
+        simulateInterTrade() {
+            this.routes.forEach(r => {
+                const nbr = r.getOther(this);
+                if (this.specialty !== 'WATER' && this.inventory[this.specialty] > 60 && nbr.inventory[this.specialty] < 40) {
+                    const amt = Math.min(5, this.inventory[this.specialty] - 50);
+                    this.inventory[this.specialty] -= amt; nbr.inventory[this.specialty] += amt;
+                }
+                this.buysHigh.forEach(item => {
+                    if (item === 'WATER') return;
+                    if (this.inventory[item] < 15 && nbr.inventory[item] > 30) {
+                        const amt = Math.min(3, nbr.inventory[item] - 25);
+                        if (amt > 0) { nbr.inventory[item] -= amt; this.inventory[item] += amt; }
+                    }
+                });
+            });
+        }
+
+        snapshotPrices(player) {
+            CONSTANTS.ITEMS.forEach(i => {
+                if (CONSTANTS.LEGALITY[i] === 'LEGAL') {
+                    this.priceHistory[i].push(this.getPrice(i, player, true));
+                    if (this.priceHistory[i].length > 8) this.priceHistory[i].shift();
+                }
+            });
+        }
+
+        generateContracts(player, day) {
+            if (this.contractsGenerated && this.lastContractDay === day) return;
+            this.contracts = [];
+            const rep = this.faction === 'CHECKERBOARD' ? Math.floor((player.reputation.NOMAD + player.reputation.FED) / 2) : player.reputation[this.faction];
+            const tier = RepUtils.getTier(rep);
+
+            if (tier === 'HOSTILE' || tier === 'UNWELCOME') return;
+            if (this.faction === 'PUEBLO' && rep < CONSTANTS.REP_TIERS.NEUTRAL) return;
+            if (this.faction === 'FED' && player.smugglerLevel > 0) return;
+            if (this.embargoTimer > 0) return;
+
+            const n = this.faction === 'CHECKERBOARD' ? 2 : (tier === 'FRIENDLY' ? 2 : (tier === 'TRUSTED' || tier === 'ALLIED' ? 3 : 1));
+            const nbrs = this.routes.map(r => r.getOther(this)); if (!nbrs.length) return;
+
+            for(let i=0; i<n; i++) {
+                const dest = nbrs[MathUtils.randInt(0, nbrs.length - 1)];
+                let item, qty, isUrgent, basePay, repBonus, cFaction;
+                const route = this.routes.find(x => x.getOther(this) === dest);
+                const dMult = 0.5 + (route ? route.baseDanger * 0.5 : 0);
+
+                if (this.faction === 'CHECKERBOARD') {
+                    const roll3 = Math.random();
+                    if (roll3 < 0.33) { item = 'PEYOTE'; qty = MathUtils.randInt(2, 5); basePay = Math.floor(35 + qty * 6 * dMult); repBonus = 5; isUrgent = false; cFaction = 'NOMAD'; }
+                    else { const cands = dest.buysHigh.length ? [...dest.buysHigh] : ['TURQUOISE','COPPER'];
+                    item = cands[MathUtils.randInt(0, cands.length-1)]; qty = MathUtils.randInt(3, 7);
+                    basePay = 40 + Math.floor(qty * 7 * dMult); repBonus = 3; isUrgent = Math.random() < 0.15; cFaction = Math.random() < 0.5 ? 'PUEBLO' : 'FED'; }
+                } else if (this.faction === 'FED') {
+                    const cands = dest.buysHigh.filter(x => CONSTANTS.LEGALITY[x] !== 'ILLEGAL');
+                    item = cands.length ? cands[MathUtils.randInt(0, cands.length - 1)] : 'COPPER';
+                    qty = MathUtils.randInt(5, 12);
+                    basePay = Math.floor((50 + (qty * 10 * dMult)) * 1.5); repBonus = 2; isUrgent = true; cFaction = 'FED';
+                } else if (this.faction === 'NOMAD') {
+                    item = Math.random() < 0.4 ? 'PEYOTE' : (dest.buysHigh.length ? dest.buysHigh[0] : 'SALT');
+                    qty = MathUtils.randInt(2, 6);
+                    basePay = Math.floor(30 + (qty * 5 * dMult)); repBonus = 8; isUrgent = Math.random() < 0.3; cFaction = 'NOMAD';
+                } else {
+                    const cands = dest.buysHigh.length ? [...dest.buysHigh] : ['WOOL', 'SALT'];
+                    item = cands[MathUtils.randInt(0, cands.length - 1)]; qty = MathUtils.randInt(3, 8);
+                    basePay = 40 + Math.floor(qty * 8 * dMult); repBonus = 4; isUrgent = false; cFaction = 'PUEBLO';
+                }
+                this.contracts.push(new Contract(this.name, dest.name, item, qty, basePay, repBonus, cFaction, isUrgent));
+            }
+            this.contractsGenerated = true;
+            this.lastContractDay = day;
+        }
+
+        addRumor(text) { this.rumors.push({ text: text, age: 0 }); if (this.rumors.length > 5) this.rumors.shift(); }
+
+        getIllicitDealRisk(player) {
+            const tier = player.getBlackMarketTier(this);
+            if (tier === 'TRUSTED') return 0.03;
+            if (tier === 'STABLE') return 0.10;
+            let risk = 0.25;
+            if (player.reputation.NOMAD < 0) risk += 0.10;
+            if (this.faction === 'FED') risk += 0.20;
+            if (this.faction === 'CHECKERBOARD') risk += 0.08;
+            if (player.smugglerLevel >= 2) risk += 0.10;
+            return MathUtils.clamp(risk, 0.05, 0.55);
+        }
+        getHeatPremium() {
+            const avgHeat = this.routes.reduce((s, r) => s + r.fedHeat, 0) / Math.max(1, this.routes.length);
+            return 1.0 + (avgHeat * 0.5);
+        }
+    }
+
+    class Player {
+        constructor(savedData) {
+            if (savedData) {
+                this.silver = savedData.silver; this.inventory = savedData.inventory; this.debt = savedData.debt || 0;
+                this.reputation = savedData.reputation; this.maxCargo = savedData.maxCargo;
+                this.smugglerLevel = savedData.smugglerLevel || 0; this.smugglerXP = savedData.smugglerXP || 0;
+                this.isSmuggler = savedData.isSmuggler || false;
+                this.bmContacts = savedData.bmContacts;
+                this.wagonCondition = savedData.wagonCondition; this.crewMorale = savedData.crewMorale;
+                this.crew = savedData.crew; this.upgrades = new Set(savedData.upgrades || []);
+                this.contracts = (savedData.contracts || []).map(c => new Contract(c.origin, c.dest, c.item, c.qty, c.pay, c.repBonus, c.faction, c.isUrgent, c.tripsRemaining));
+                this.locName = savedData.locName;
+                this.hasMadeOpeningChoice = savedData.hasMadeOpeningChoice || false;
+            } else {
+                this.silver = 100; this.debt = 0;
+                this.inventory = {}; CONSTANTS.ITEMS.forEach(i => this.inventory[i] = 0); this.inventory.WATER = 30;
+                this.reputation = { PUEBLO: 0, NOMAD: 0, FED: 0 };
+                this.maxCargo = 60; this.smugglerLevel = 0; this.smugglerXP = 0; this.isSmuggler = false; this.bmContacts = {};
+                this.wagonCondition = 100; this.crewMorale = 70; this.crew = {}; this.upgrades = new Set();
+                this.contracts = []; this.locName = 'GALLUP';
+                this.hasMadeOpeningChoice = false;
+            }
+            this.loc = null;
+            this.travelPosture = 'STEADY';
+        }
+
+        serialize() {
+            return {
+                silver: this.silver, inventory: this.inventory, debt: this.debt,
+                reputation: this.reputation, maxCargo: this.maxCargo,
+                smugglerLevel: this.smugglerLevel, smugglerXP: this.smugglerXP, isSmuggler: this.isSmuggler, bmContacts: this.bmContacts,
+                wagonCondition: this.wagonCondition, crewMorale: this.crewMorale,
+                crew: this.crew, upgrades: Array.from(this.upgrades),
+                contracts: this.contracts, locName: this.loc ? this.loc.name : this.locName,
+                hasMadeOpeningChoice: this.hasMadeOpeningChoice
+            };
+        }
+
+        getTotalWeight() { return CONSTANTS.ITEMS.reduce((t, i) => t + this.inventory[i] * CONSTANTS.PROPS[i].w, 0); }
+        getEffectiveMaxCargo() {
+            if (this.inventory.PEYOTE > 0 && !this.upgrades.has('hidden_compartment')) return Math.floor(this.maxCargo * 0.85);
+            return this.maxCargo;
+        }
+        getFreeCapacity() { return Math.max(0, this.getEffectiveMaxCargo() - this.getTotalWeight()); }
+
+        addSmugglerXP(xp) {
+            this.smugglerXP = Math.min(500, this.smugglerXP + xp);
+            while (this.smugglerXP >= 100 && this.smugglerLevel < 5) {
+                this.smugglerXP -= 100;
+                this.smugglerLevel += 1;
+                this.isSmuggler = true;
+                UI.triggerFlash('Smuggler Level Up!');
+            }
+            StorageSys.triggerAutoSave();
+        }
+
+        getContactLevel(name) { return this.bmContacts[name] || 0; }
+        addContact(name, amt) { this.bmContacts[name] = MathUtils.clamp((this.bmContacts[name]||0) + amt, 0, 100); StorageSys.triggerAutoSave(); }
+
+        hasBlackMarketAccess(settlement) {
+            if (this.reputation.NOMAD >= CONSTANTS.REP_TIERS.FRIENDLY) return true;
+            if (this.getContactLevel(settlement.name) >= 20) return true;
+            if (settlement.rumors.some(r => r.text && r.text.includes('BUYER'))) return true;
+            if (settlement.faction === 'CHECKERBOARD') return this.reputation.NOMAD >= CONSTANTS.REP_TIERS.NEUTRAL;
+            return false;
+        }
+
+        getBlackMarketTier(settlement) {
+            const contact = this.getContactLevel(settlement.name);
+            if (contact >= 80) return 'TRUSTED';
+            if (contact >= 50) return 'STABLE';
+            if (contact >= 20 || this.reputation.NOMAD >= CONSTANTS.REP_TIERS.FRIENDLY) return 'UNSTABLE';
+            return 'NONE';
+        }
+
+        updateRep(faction, amt) {
+            if (this.reputation[faction] === undefined) this.reputation[faction] = 0;
+            if (faction === 'FED' && this.isSmuggler && amt > 0 && this.reputation[faction] + amt > CONSTANTS.REP_TIERS.UNWELCOME) {
+                this.reputation[faction] = CONSTANTS.REP_TIERS.UNWELCOME; return;
+            }
+            this.reputation[faction] = MathUtils.clamp(this.reputation[faction] + amt, -100, 100);
+            StorageSys.triggerAutoSave();
+        }
+
+        getCrewCount(role) { return this.crew[role] || 0; }
+        getUpkeepCost() { let c = 0; for (let r in CONSTANTS.CREW) c += CONSTANTS.CREW[r].cost * this.getCrewCount(r); return c; }
+        getGuardMod() { return Math.max(0.2, 1 - this.getCrewCount('guard') * 0.3); }
+        getWaterMod() { return Math.max(0.5, 1 - this.getCrewCount('driver') * 0.12); }
+        getConditionDecayMod() { return this.getCrewCount('medic') > 0 ? 0.6 : 1.0; }
+
+        getSpeedMod() {
+            let m = 1.0;
+            if (this.crewMorale < 30) m *= 0.8; else if (this.crewMorale > 80) m *= 1.05;
+            if (this.wagonCondition < 30) m *= 0.7; else if (this.wagonCondition < 60) m *= 0.9;
+            return m;
+        }
+
+        getBreakdownChance() { return this.wagonCondition > 70 ? 0 : (70 - this.wagonCondition) / 200.0; }
+        degradeCondition(danger) { this.wagonCondition = Math.max(0, this.wagonCondition - (2 + danger * 3) * this.getConditionDecayMod()); StorageSys.triggerAutoSave(); }
+        adjustMorale(a) { this.crewMorale = MathUtils.clamp(this.crewMorale + a, 0, 100); StorageSys.triggerAutoSave(); }
+
+        hireCrew(role) {
+            const info = CONSTANTS.CREW[role];
+            if (this.getCrewCount(role) >= info.max || this.silver < info.hire) return false;
+            this.silver -= info.hire; this.crew[role] = this.getCrewCount(role) + 1; this.adjustMorale(5); StorageSys.triggerAutoSave(); return true;
+        }
+        fireCrew(role) {
+            if (!this.crew[role]) return false;
+            this.crew[role]--; if (this.crew[role] === 0) delete this.crew[role];
+            this.adjustMorale(-3); StorageSys.triggerAutoSave(); return true;
+        }
+        payCrew() {
+            const c = this.getUpkeepCost(); if (c === 0) return true;
+            if (this.silver >= c) { this.silver -= c; StorageSys.triggerAutoSave(); return true; }
+            this.crew = {}; this.adjustMorale(-20); StorageSys.triggerAutoSave(); return false;
+        }
+
+        tickContracts() {
+            this.contracts.forEach(c => c.tripsRemaining--);
+            const expired = this.contracts.filter(c => c.tripsRemaining <= 0);
+            this.contracts = this.contracts.filter(c => c.tripsRemaining > 0);
+            return expired;
+        }
+
+        discardItem(item, qty) {
+            qty = Math.min(qty, this.inventory[item] || 0);
+            if (qty <= 0) return 0;
+            this.inventory[item] -= qty;
+            return qty;
+        }
+    }
+
+    class Dust {
+        constructor(w, h) {
+            this.x = MathUtils.randFloat(0, w); this.y = MathUtils.randFloat(0, h);
+            this.w = w; this.vx = MathUtils.randFloat(-0.3, 0.3); this.vy = MathUtils.randFloat(-0.15, 0.15);
+            this.life = this.maxLife = MathUtils.randFloat(3, 8); this.size = MathUtils.randFloat(1, 3);
+        }
+        update(dt) {
+            this.x += this.vx * dt * 20; this.y += this.vy * dt * 20; this.life -= dt;
+            if (this.x < 0) this.x = this.w; if (this.x > this.w) this.x = 0;
+            return this.life > 0;
+        }
+        getAlpha() { return Math.min(Math.min(1, (this.maxLife - this.life)), Math.min(1, this.life / 1.5)) * 0.12; }
+    }
+
+    // ======================================================================
+    // 5. CORE GAME ENGINE
+    // ======================================================================
+    const Game = {
+        canvas: null, ctx: null, width: 0, height: 0,
+        state: 'MAP', player: null, settlements: [], routes: [], dustParticles: [],
+
+        day: 1, gameTimeMinutes: 45, weather: 'clear', weatherDuration: 60,
+
+        shockTimer: 120, activeShock: null, shockDuration: 0,
+
+        globalEconomy: { illicitVol: 0, formalVol: 0, state: 'STABLE' },
+
+        marketTab: 'TRADE', batchSize: 1, illicitState: null,
+        targetDest: null, activeRoute: null, travelProgress: 0, totalDist: 0,
+        eventCooldown: 0, eventsThisTrip: 0, starvationCount: 0, flashTimer: 0,
+        startPos: null, currentTokenPos: null, spoilageTimer: 0,
+        previewTarget: null,
+
+        lastWaterDrainRate: 0, lastCondDrainRate: 0,
+        visitProcessed: false,
+        econTickTimer: 0,
+        hudTimer: 0,
+
+        strandedActive: false,
+        strandedCount: 0,
+
+        setState(newState) { this.state = newState; },
+
+        async init() {
+            this.canvas = document.getElementById('gameCanvas');
+            this.ctx = this.canvas.getContext('2d');
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize();
+
+            this.buildWorld();
+
+            await StorageSys.init();
+            const saved = await StorageSys.loadState();
+
+            if (saved && saved.player) {
+                this.player = new Player(saved.player);
+                this.player.loc = this.settlements.find(n => n.name === (saved.player.locName || 'GALLUP'));
+                this.day = saved.day || 1;
+                this.gameTimeMinutes = saved.gameTimeMinutes || 45;
+                this.weather = saved.weather || 'clear';
+                this.weatherDuration = saved.weatherDuration || 60;
+                this.globalEconomy = saved.globalEconomy || this.globalEconomy;
+                this.strandedCount = saved.strandedCount || 0;
+                this.strandedActive = false;
+
+                if (saved.routes) {
+                    saved.routes.forEach(sr => {
+                        const r = this.routes.find(x => x.a.name === sr.a && x.b.name === sr.b || x.a.name === sr.b && x.b.name === sr.a);
+                        if (r) {
+                            r.fedHeat = sr.fedHeat || 0;
+                            r.banditHeat = sr.banditHeat || 0;
+                            r.bribeCost = sr.bribeCost || 150;
+                            r.lastScouted = sr.lastScouted || 0;
+                            r.terrain = sr.terrain || r.terrain;
+                            r.faction = sr.faction || r.faction;
+                            r.enforcement = sr.enforcement || r.enforcement;
+                        }
+                    });
+                }
+                if (saved.settlements) {
+                    saved.settlements.forEach(ss => {
+                        const s = this.settlements.find(x => x.name === ss.name);
+                        if (s) {
+                            s.inventory = ss.inventory || s.inventory;
+                            s.basePrices = ss.basePrices || s.basePrices;
+                            s.demand = ss.demand || s.demand;
+                            s.rumors = ss.rumors || s.rumors;
+                            s.embargoTimer = ss.embargoTimer || 0;
+                            s.priceHistory = ss.priceHistory || s.priceHistory;
+                            s.lastContractDay = ss.lastContractDay || 0;
+                        }
+                    });
+                }
+            } else {
+                this.player = new Player();
+                this.player.loc = this.settlements.find(n => n.name === 'GALLUP');
+            }
+
+            document.getElementById('ledgerChoices').innerHTML =
+                '<button class="event-option primary" onclick="Game.resolveOpeningCrucible(\'NOMAD\')">Nomad Run<br><span class="hint">Haul 5 Peyote to Albuquerque. Payout 400s. Smuggler mark.</span></button>' +
+                '<button class="event-option" style="margin-top:8px;" onclick="Game.resolveOpeningCrucible(\'GUILD\')">Guild Contract<br><span class="hint">Haul 5 Wool to Grants. Payout 250s. Clean record.</span></button>';
+            document.getElementById('ledgerLoader').style.display = 'none';
+
+            for(let i=0; i<25; i++) this.dustParticles.push(new Dust(this.width, this.height));
+            this.canvas.addEventListener('pointerdown', (e) => this.handleCanvasTap(e));
+
+            this.lastFrameTime = performance.now();
+            requestAnimationFrame((t) => this.loop(t));
+            UI.updateHUD();
+        },
+
+        resolveOpeningCrucible(choice) {
+            AudioSys.init();
+            AudioSys.resume();
+            if (choice === 'NOMAD') {
+                this.player.contracts.push(new Contract('GALLUP', 'ALBUQUERQUE', 'PEYOTE', 5, 400, 10, 'NOMAD', false));
+                this.player.inventory.PEYOTE = 5;
+                this.player.smugglerLevel = 1;
+                this.player.isSmuggler = true;
+                this.player.silver += 400;
+                this.player.updateRep('FED', -15);
+                this.player.updateRep('NOMAD', 10);
+            } else {
+                this.player.contracts.push(new Contract('GALLUP', 'GRANTS', 'WOOL', 5, 250, 5, 'PUEBLO', false));
+                this.player.inventory.WOOL = 5;
+                this.player.silver += 250;
+                this.player.updateRep('PUEBLO', 5);
+            }
+            this.player.hasMadeOpeningChoice = true;
+            document.getElementById('ledgerScreen').style.opacity = 0;
+            setTimeout(function() { document.getElementById('ledgerScreen').style.display = 'none'; }, 1000);
+            UI.updateHUD();
+            UI.setBottomStatus('Tap a destination to travel.');
+            StorageSys.triggerAutoSave();
+        },
+
+        handleResize() {
+            this.width = window.innerWidth; this.height = window.innerHeight;
+            this.canvas.width = this.width * window.devicePixelRatio;
+            this.canvas.height = this.height * window.devicePixelRatio;
+            this.ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+            this.routes.forEach(r => r.updateDistances(this.width, this.height));
+        },
+
+        buildWorld() {
+            const sDefs = [
+                ['GALLUP','CHECKERBOARD','TURQUOISE',.12,.53,22,'Gateway to Navajo Nation. Checkerboard jurisdiction.',['COPPER','WOOL'],['TURQUOISE','CHILI'],['TURQUOISE']],
+                ['CHACO CANYON','PUEBLO','SALT',.22,.72,8,'Ancient crossroads.',['WOOL','COPPER'],['SALT'],['PEYOTE']],
+                ['GRANTS','NOMAD','COPPER',.27,.52,12,'Uranium country. Lava fields.',['SALT','CHILI'],['COPPER'],['COPPER']],
+                ['ALBUQUERQUE','FED','WOOL',.48,.50,55,'Duke City. I-40 x I-25.',['TURQUOISE','CHILI','SALT'],['WOOL','COPPER'],['WOOL']],
+                ['SANTA FE','FED','CHILI',.54,.68,40,'Capital. Policed.',['TURQUOISE','PEYOTE'],['CHILI','WOOL'],['TURQUOISE']],
+                ['TAOS PUEBLO','PUEBLO','TURQUOISE',.60,.85,15,'Sacred mountain.',['WOOL','SALT','COPPER'],['TURQUOISE'],['PEYOTE']],
+                ['LAS VEGAS NM','NOMAD','WOOL',.65,.62,14,'Santa Fe Trail.',['COPPER','TURQUOISE'],['WOOL','CHILI'],['CHILI']],
+                ['T OR C','NOMAD','SALT',.42,.28,10,'Hot springs.',['COPPER','WOOL'],['SALT','CHILI'],['PEYOTE']],
+                ['SOCORRO','FED','COPPER',.46,.38,9,'VLA. Mining.',['SALT','WOOL'],['COPPER'],['COPPER']],
+                ['WHITE SANDS','FED','SALT',.42,.12,6,'Missile range.',['COPPER','WATER'],['SALT'],[]],
+                ['ROSWELL','NOMAD','PEYOTE',.78,.28,18,'Outlaw corridor.',['WOOL','SALT'],['PEYOTE','CHILI'],['PEYOTE']],
+                ['ZUNI PUEBLO','PUEBLO','TURQUOISE',.10,.42,11,'Fetish carvers.',['COPPER','SALT','WOOL'],['TURQUOISE'],['TURQUOISE']],
+            ];
+            sDefs.forEach(d => { const s = new Settlement(...d); s.tuneEconomy(); this.settlements.push(s); });
+
+            const findNode = n => this.settlements.find(x => x.name === n);
+            const rDefs = [
+                ['GALLUP','GRANTS','highway','I-40 WEST','FED', 'HIGH'],
+                ['GALLUP','ZUNI PUEBLO','trail','ZUNI TRAIL','PUEBLO', 'LOW'],
+                ['GALLUP','CHACO CANYON','desert','CHACO ROAD','PUEBLO', 'LOW'],
+                ['GRANTS','ALBUQUERQUE','highway','I-40 EAST','FED', 'HIGH'],
+                ['GRANTS','CHACO CANYON','canyon','CANYON ROUTE','NOMAD', 'LOW'],
+                ['ALBUQUERQUE','SANTA FE','highway','I-25 NORTH','FED', 'HIGH'],
+                ['ALBUQUERQUE','SOCORRO','highway','I-25 SOUTH','FED', 'HIGH'],
+                ['SANTA FE','TAOS PUEBLO','mountain','HIGH ROAD','PUEBLO', 'LOW'],
+                ['SANTA FE','CHACO CANYON','desert','GHOST RANCH','NOMAD', 'NONE'],
+                ['LAS VEGAS NM','ROSWELL','desert','PLAINS CROSSING','NOMAD', 'NONE'],
+                ['SOCORRO','T OR C','river_road','RIO GRANDE S','FED', 'HIGH'],
+                ['T OR C','WHITE SANDS','desert','MISSILE RANGE','FED', 'HIGH'],
+                ['ROSWELL','WHITE SANDS','desert','TULAROSA BASIN','NOMAD', 'NONE'],
+                ['GRANTS','SOCORRO','lava_field','EL MALPAIS','NOMAD', 'NONE'],
+                ['ALBUQUERQUE','LAS VEGAS NM','highway','I-25 NE','FED', 'HIGH'],
+                ['SANTA FE','LAS VEGAS NM','river_road','PECOS RIVER','FED', 'HIGH'],
+            ];
+            rDefs.forEach(d => {
+                const a = findNode(d[0]), b = findNode(d[1]);
+                const r = new Route(a, b, d[2], d[3], d[4], d[5]);
+                a.routes.push(r); b.routes.push(r); this.routes.push(r);
+            });
+            this.routes.forEach(r => r.updateDistances(this.width, this.height));
+        },
+
+        handleCanvasTap(e) {
+            if (this.state !== 'MAP') return;
+            const rect = this.canvas.getBoundingClientRect();
+            const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+
+            if (MathUtils.dist(tx, ty, this.player.loc.getX(this.width), this.player.loc.getY(this.height)) < 30) { UI.openMarket(); return; }
+
+            for (let r of this.player.loc.routes) {
+                const d = r.getOther(this.player.loc);
+                if (MathUtils.dist(tx, ty, d.getX(this.width), d.getY(this.height)) < 30) { UI.openRoutePreview(d); return; }
+            }
+        },
+
+        setPosture(posture) {
+            this.player.travelPosture = posture;
+            document.querySelectorAll('.posture-btn').forEach(b => b.classList.remove('active'));
+            if(posture==='LAY_LOW') document.getElementById('btnPostureLayLow').classList.add('active');
+            if(posture==='STEADY') document.getElementById('btnPostureSteady').classList.add('active');
+            if(posture==='PUSH') document.getElementById('btnPosturePush').classList.add('active');
+        },
+
+        tickWeather(dt) {
+            this.weatherDuration -= dt;
+            if (this.weatherDuration > 0) return;
+
+            const roll = Math.random();
+            let oldWeather = this.weather;
+            if (roll < 0.4) this.weather = 'clear';
+            else if (roll < 0.6) this.weather = 'dust';
+            else if (roll < 0.8) this.weather = 'heat';
+            else this.weather = 'storm';
+
+            this.weatherDuration = MathUtils.randFloat(CONSTANTS.WEATHER_MIN_DURATION, CONSTANTS.WEATHER_MAX_DURATION);
+
+            if (this.weather !== oldWeather) {
+                AudioSys.setWeatherIntensity(this.weather);
+                if (this.weather !== 'clear') {
+                    this.settlements.forEach(s => s.addRumor('WEATHER: ' + this.weather.toUpperCase()));
+                }
+            }
+        },
+
+        applyShockEffects(dt) {
+            if (!this.activeShock) return;
+            if (this.activeShock === 'DROUGHT') {
+                this.settlements.forEach(s => {
+                    s.basePrices.WATER = Math.min(20, s.basePrices.WATER + 0.01 * dt);
+                    s.inventory.WATER = Math.max(10, s.inventory.WATER - 0.5 * dt);
+                });
+            } else if (this.activeShock === 'TRADE BOOM') {
+                this.settlements.forEach(s => {
+                    s.demand.TURQUOISE = Math.min(4.0, s.demand.TURQUOISE + 0.005 * dt);
+                    s.demand.COPPER = Math.min(4.0, s.demand.COPPER + 0.005 * dt);
+                });
+            }
+        },
+
+        passiveHeatDecay(dt) {
+            this.routes.forEach(r => {
+                r.fedHeat = Math.max(0, r.fedHeat - 0.002 * dt);
+                r.banditHeat = Math.max(0, r.banditHeat - 0.0015 * dt);
+                if (r.bribeCost > 150) r.bribeCost = Math.max(150, r.bribeCost - 1 * dt);
+            });
+        },
+
+        loop(now) {
+            const dt = Math.min((now - this.lastFrameTime) / 1000, 0.1);
+            this.lastFrameTime = now;
+            this.updatePhysics(dt);
+            Renderer.draw(this.ctx, this.width, this.height);
+            requestAnimationFrame(t => this.loop(t));
+        },
+
+        updatePhysics(dt) {
+            if (!this.player) return;
+            if (this.state === 'GAME_OVER' || this.state === 'WIN') return;
+
+            this.advanceTime(dt);
+            this.handleEconomy(dt);
+            this.handleDayChange();
+            this.updateParticles(dt);
+            this.updateShocks(dt);
+            this.updateSmugglerHeat(dt);
+
+            if (this.state === 'TRAVEL') this.updateTravel(dt);
+            this.updateHUDTick(dt);
+            this.checkLoseCondition();
+            this.checkWinCondition();
+        },
+
+        advanceTime(dt) {
+            const timeScale = (this.state === 'TRAVEL') ? 3 : 1;
+            this.gameTimeMinutes += dt * timeScale;
+            this.tickWeather(dt * timeScale);
+        },
+
+        handleEconomy(dt) {
+            const timeScale = (this.state === 'TRAVEL') ? 3 : 1;
+            this.econTickTimer += dt * timeScale;
+            if (this.econTickTimer >= 1) {
+                const econDt = Math.min(this.econTickTimer, 5);
+                this.econTickTimer = 0;
+                this.applyShockEffects(econDt);
+                this.passiveHeatDecay(econDt);
+            }
+        },
+
+        handleDayChange() {
+            const oldDay = this.day;
+            this.day = Math.floor(this.gameTimeMinutes / 180) + 1;
+
+            if (this.day !== oldDay && this.day % 7 === 0 && this.day > 7) {
+                let ratio = this.globalEconomy.illicitVol / Math.max(1, this.globalEconomy.formalVol);
+                if (ratio > 1.5 && this.globalEconomy.state !== 'CRACKDOWN') {
+                    this.globalEconomy.state = 'CRACKDOWN';
+                    this.activeShock = 'MARTIAL LAW';
+                    this.shockDuration = 1000;
+                    this.routes.forEach(r => r.fedHeat += 1.0);
+                    this.settlements.forEach(s => s.addRumor(this.activeShock));
+                } else if (ratio < 0.5 && this.globalEconomy.state !== 'PACIFIED') {
+                    this.globalEconomy.state = 'PACIFIED';
+                    this.activeShock = 'PACIFICATION';
+                    this.shockDuration = 1000;
+                    this.routes.forEach(r => r.fedHeat = 0);
+                    this.settlements.forEach(s => s.addRumor(this.activeShock));
+                }
+            }
+
+            if (this.day !== oldDay && this.globalEconomy.state !== 'STABLE') {
+                let ratio = this.globalEconomy.illicitVol / Math.max(1, this.globalEconomy.formalVol);
+                if (this.globalEconomy.state === 'CRACKDOWN' && ratio <= 1.0) {
+                    this.globalEconomy.state = 'STABLE'; this.activeShock = null;
+                } else if (this.globalEconomy.state === 'PACIFIED' && ratio >= 0.8) {
+                    this.globalEconomy.state = 'STABLE'; this.activeShock = null;
+                }
+            }
+
+            if (this.day !== oldDay) {
+                if (!this.player.payCrew()) UI.triggerFlash('Crew deserted (unpaid)');
+                StorageSys.triggerAutoSave();
+            }
+        },
+
+        updateParticles(dt) {
+            if (this.flashTimer > 0) {
+                this.flashTimer -= dt;
+                if (this.flashTimer <= 0) document.getElementById('flashMessage').style.opacity = 0;
+            }
+            this.dustParticles = this.dustParticles.filter(d => d.update(dt));
+            if (this.dustParticles.length < 18) this.dustParticles.push(new Dust(this.width, this.height));
+        },
+
+        updateShocks(dt) {
+            const timeScale = (this.state === 'TRAVEL') ? 3 : 1;
+            this.shockTimer -= dt * timeScale;
+            if (this.shockTimer <= 0) {
+                this.shockTimer = MathUtils.randFloat(80, 160);
+                if (!this.activeShock && this.globalEconomy.state === 'STABLE') {
+                    this.activeShock = ['DROUGHT', 'TRADE BOOM'][MathUtils.randInt(0, 1)];
+                    this.shockDuration = MathUtils.randFloat(40, 80);
+                    this.settlements.forEach(s => s.addRumor(this.activeShock));
+                }
+            }
+            if (this.activeShock && this.globalEconomy.state === 'STABLE') {
+                this.shockDuration -= dt * timeScale;
+                if (this.shockDuration <= 0) this.activeShock = null;
+            }
+        },
+
+        updateSmugglerHeat(dt) {
+            if (this.player.isSmuggler && this.player.inventory.PEYOTE > 0 && !this.player.upgrades.has('hidden_compartment')) {
+                this.routes.forEach(r => {
+                    if (r.faction === 'FED') {
+                        const heatGen = (r.a.name === 'GALLUP' || r.b.name === 'GALLUP') ? 0.002 : 0.01;
+                        r.fedHeat = Math.min(2.0, r.fedHeat + heatGen * dt);
+                    }
+                });
+            }
+        },
+
+        updateTravel(dt) {
+            if (!this.targetDest || !this.activeRoute) return;
+            const r = this.activeRoute;
+            const wfx = CONSTANTS.WEATHER[this.weather];
+            const isNight = this.isNight();
+
+            let postSpd = 1.0, postH2O = 1.0, postEvt = 1.0, postDecay = 1.0;
+            if (this.player.travelPosture === 'PUSH') { postSpd = 1.5; postH2O = 1.5; postDecay = 2.0; this.player.adjustMorale(-0.5 * dt); }
+            else if (this.player.travelPosture === 'LAY_LOW') { postSpd = 0.2; postH2O = 0.5; postEvt = 0.2; r.fedHeat = Math.max(0, r.fedHeat - 0.05*dt); r.banditHeat = Math.max(0, r.banditHeat - 0.05*dt); this.player.adjustMorale(-0.1 * dt); }
+
+            const speed = CONSTANTS.TRAVEL_SPEED_BASE * r.terrainData.speed * wfx.spd * (isNight ? 0.7 : 1.0) * this.player.getSpeedMod() * postSpd;
+            const pixelsMoved = speed * dt;
+            this.travelProgress += pixelsMoved;
+
+            const exposed = this.player.inventory.PEYOTE > 0 && !this.player.upgrades.has('hidden_compartment');
+            const concealMod = exposed ? 1.08 : 1.0;
+
+            const rawDrainRate = 0.08 * r.terrainData.h2o_rate * wfx.h2o * (isNight ? 1.2 : 1.0) * concealMod * this.player.getWaterMod() * (this.player.upgrades.has('barrels') ? 0.9 : 1.0) * postH2O;
+            const drain = pixelsMoved * rawDrainRate;
+
+            this.player.inventory.WATER = Math.max(0, this.player.inventory.WATER - drain);
+            this.lastWaterDrainRate = (speed * rawDrainRate).toFixed(1);
+            this.lastCondDrainRate = ((2 + r.baseDanger * 3) * this.player.getConditionDecayMod() * postDecay * dt * 10).toFixed(1);
+
+            if (this.player.inventory.WATER <= 0) {
+                this.player.inventory.WATER = 0;
+                if (Math.random() < 0.015 * dt) {
+                    this.starvationCount++; this.player.adjustMorale(-15);
+                    if (this.starvationCount === 1) UI.setBottomStatus('Water is gone. You are weakening.', true);
+                    else {
+                        this.player.degradeCondition(2.0);
+                        UI.triggerFlash('The desert collects (damage, morale loss)');
+                        if (this.player.silver > 0) this.player.silver = Math.floor(this.player.silver * 0.5);
+                        else this.player.debt += 50;
+                    }
+                }
+            }
+
+            this.spoilageTimer += pixelsMoved;
+            if (this.spoilageTimer > 50) {
+                this.spoilageTimer = 0;
+                const ch = this.player.inventory.CHILI;
+                if (ch > 0 && Math.random() < 0.08 * wfx.spoil * (this.player.inventory.SALT > 0 ? 0.5 : 1.0)) {
+                    const lost = Math.min(ch, Math.max(1, Math.floor(ch * 0.3)));
+                    this.player.inventory.CHILI -= lost;
+                    if (this.player.inventory.SALT > 0) this.player.inventory.SALT--;
+                    UI.triggerFlash(lost + ' chili spoiled');
+                }
+            }
+
+            UI.updateHUD();
+
+            this.eventCooldown -= pixelsMoved;
+            if (this.eventCooldown <= 0 && this.eventsThisTrip < 2 && this.travelProgress < this.totalDist - 40) {
+                if (this.player.getBreakdownChance() > 0 && Math.random() < this.player.getBreakdownChance()) {
+                    UI.triggerBreakdownEvent(); return;
+                }
+
+                if (r.fedHeat >= 2.0 && r.faction === 'FED' && this.player.travelPosture !== 'LAY_LOW') {
+                    UI.triggerBlockadeEvent('FED'); return;
+                }
+
+                const effDanger = r.getEffectiveDanger(this.player.reputation) * wfx.ev * (isNight ? 0.6 : 1.0) * 0.35 * (r.enforcement === 'HIGH' ? 1.4 : (r.enforcement === 'NONE' ? 0.7 : 1.0)) * postEvt;
+                if (Math.random() < Math.min(0.8, effDanger)) {
+                    UI.triggerWorldEvent(); return;
+                } else {
+                    this.eventCooldown = MathUtils.randFloat(30, 80);
+                }
+            }
+
+            if (this.travelProgress >= this.totalDist) {
+                const ticks = Math.floor(this.totalDist / 10);
+                this.settlements.forEach(s => { s.simulateTime(ticks); s.simulateInterTrade(); s.contractsGenerated = false; });
+                this.routes.forEach(rx => rx.decayHeat(ticks));
+
+                this.player.loc = this.targetDest;
+                this.activeRoute.lastScouted = this.day;
+
+                this.player.degradeCondition(this.activeRoute.baseDanger);
+                this.player.adjustMorale(-2);
+
+                this.targetDest = null; this.activeRoute = null; this.weather = 'clear';
+                this.weatherDuration = MathUtils.randFloat(CONSTANTS.WEATHER_MIN_DURATION, CONSTANTS.WEATHER_MAX_DURATION);
+                AudioSys.setWeatherIntensity('clear');
+                document.getElementById('travelControls').style.display = 'none';
+
+                this.visitProcessed = false;
+
+                StorageSys.triggerAutoSave();
+
+                if (this.player.loc.faction === 'FED' && this.player.isSmuggler) {
+                    UI.triggerGateCheckEvent(this.player.loc);
+                } else {
+                    UI.openMarket();
+                }
+            } else {
+                const ratio = MathUtils.clamp(this.travelProgress / Math.max(1, this.totalDist), 0, 1);
+                this.currentTokenPos = {
+                    x: MathUtils.lerp(this.startPos.x, this.targetDest.getX(this.width), ratio),
+                    y: MathUtils.lerp(this.startPos.y, this.targetDest.getY(this.height), ratio)
+                };
+            }
+        },
+
+        updateHUDTick(dt) {
+            if (this.state !== 'TRAVEL') {
+                this.hudTimer += dt;
+                if (this.hudTimer >= 0.5) {
+                    this.hudTimer = 0;
+                    UI.updateHUD();
+                }
+            } else {
+                this.hudTimer = 0;
+            }
+        },
+
+        triggerStranded(reason) {
+            if (this.strandedActive) return;
+            this.strandedActive = true;
+            this.strandedCount += 1;
+            StorageSys.triggerAutoSave();
+            UI.showStranded(reason, this.strandedCount);
+        },
+
+        checkLoseCondition() {
+            if (this.strandedActive) return;
+            if (this.player.wagonCondition <= 0) {
+                this.triggerStranded('Wagon destroyed. You are stranded.');
+                return;
+            }
+            if (this.player.inventory.WATER <= 0 && this.player.crewMorale <= 0) {
+                this.triggerStranded('Water gone. The caravan collapses.');
+                return;
+            }
+        },
+
+        checkWinCondition() {
+            const isHighRep = (val) => {
+                const t = RepUtils.getTier(val);
+                return t === 'TRUSTED' || t === 'ALLIED';
+            };
+            const trustedCount =
+                (isHighRep(this.player.reputation.PUEBLO) ? 1 : 0) +
+                (isHighRep(this.player.reputation.NOMAD) ? 1 : 0) +
+                (isHighRep(this.player.reputation.FED) ? 1 : 0);
+
+            if (this.player.loc && this.player.loc.name === 'ALBUQUERQUE' && this.player.silver >= 3000 && trustedCount >= 2) {
+                UI.showWin();
+            }
+        },
+
+        isNight() { const h = Math.floor(((this.gameTimeMinutes % 180) / 180) * 24); return h < 6 || h >= 20; }
+    };
+
+    // ======================================================================
+    // 6. RENDERER (Canvas)
+    // ======================================================================
+    const Renderer = {
+        draw(ctx, w, h) {
+            const hourFloat = ((Game.gameTimeMinutes % 180) / 180) * 24;
+            const hex2rgb = s => [parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+            const mix = (c1,c2,t) => { t=MathUtils.clamp(t,0,1); const a=hex2rgb(c1),b=hex2rgb(c2); return 'rgb('+Math.round(MathUtils.lerp(a[0],b[0],t))+','+Math.round(MathUtils.lerp(a[1],b[1],t))+','+Math.round(MathUtils.lerp(a[2],b[2],t))+')'; };
+
+            let sky = '#2A231E';
+            if(hourFloat>=5 && hourFloat<7) sky = mix('#2A231E', '#7BB1D6', (hourFloat-5)/2);
+            else if(hourFloat>=7 && hourFloat<12) sky = mix('#7BB1D6', '#F4E2C8', (hourFloat-7)/5);
+            else if(hourFloat>=12 && hourFloat<18) sky = mix('#F4E2C8', '#C96A4B', (hourFloat-12)/6);
+            else if(hourFloat>=18 && hourFloat<20) sky = mix('#C96A4B', '#1E2430', (hourFloat-18)/2);
+            else if(hourFloat>=20) sky = mix('#1E2430', '#2A231E', (hourFloat-20)/4);
+
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+            Game.dustParticles.forEach(d => { ctx.globalAlpha = d.getAlpha(); ctx.fillStyle = '#F4E2C8'; ctx.beginPath(); ctx.arc(d.x, d.y, d.size, 0, Math.PI*2); ctx.fill(); });
+            ctx.globalAlpha = 1.0;
+            if (Game.isNight()) { ctx.fillStyle = 'rgba(30,36,48,0.2)'; ctx.fillRect(0, 0, w, h); }
+
+            this.renderGeography(ctx, w, h);
+
+            Game.routes.forEach(r => {
+                ctx.beginPath(); ctx.moveTo(r.a.getX(w), r.a.getY(h)); ctx.lineTo(r.b.getX(w), r.b.getY(h));
+                ctx.strokeStyle = r.terrainData.color; ctx.lineWidth = r.terrainData.width; ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1.0;
+            });
+
+            Game.settlements.forEach(n => {
+                const x = n.getX(w), y = n.getY(h);
+                const col = CONSTANTS.COLORS[n.faction] || '#6F6B73';
+
+                ctx.fillStyle = col; ctx.globalAlpha = 0.06; ctx.beginPath(); ctx.arc(x, y, 12 + n.pop * 0.2, 0, Math.PI*2); ctx.fill();
+
+                ctx.fillStyle = '#2A231E'; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 1.0;
+                ctx.beginPath(); ctx.moveTo(x, y-8); ctx.lineTo(x+8, y); ctx.lineTo(x, y+8); ctx.lineTo(x-8, y); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#F4E2C8'; ctx.globalAlpha = 0.9;
+                ctx.font = 'bold 10px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(n.name, x, y - 14);
+            });
+
+            if (Game.state === 'MAP' && Game.player.loc) {
+                const wfx = CONSTANTS.WEATHER[Game.weather]; const nw = Game.isNight() ? 1.2 : 1.0;
+                const bMod = Game.player.upgrades.has('barrels') ? 0.9 : 1.0;
+                const cMod = (Game.player.inventory.PEYOTE > 0 && !Game.player.upgrades.has('hidden_compartment')) ? 1.08 : 1.0;
+
+                Game.player.loc.routes.forEach(r => {
+                    const d = r.getOther(Game.player.loc);
+                    const mx = (Game.player.loc.getX(w) + d.getX(w))/2, my = (Game.player.loc.getY(h) + d.getY(h))/2;
+
+                    const ew = Math.floor(r.baseWaterCost * wfx.h2o * nw * Game.player.getWaterMod() * bMod * cMod);
+                    const ed = r.getEffectiveDanger(Game.player.reputation);
+
+                    ctx.fillStyle = r.isSafePassage(Game.player.reputation) ? '#7EC58A' : (ed > 1.5 ? '#E57B6F' : (ed > 1.0 ? '#F2B84B' : '#4E7FA3'));
+                    ctx.globalAlpha = 0.6; ctx.font = '9px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ew+'w', mx, my - 4); ctx.globalAlpha = 1.0;
+                    if (r.fedHeat > 0.3) { ctx.fillStyle = r.fedHeat >= 2.0 ? '#E57B6F' : '#6F6B73'; ctx.beginPath(); ctx.arc(mx+12, my-4, 3, 0, Math.PI*2); ctx.fill(); }
+                });
+            }
+
+            let tx, ty;
+            if (Game.state === 'TRAVEL' && Game.currentTokenPos) { tx = Game.currentTokenPos.x; ty = Game.currentTokenPos.y; }
+            else if (Game.player.loc) { tx = Game.player.loc.getX(w); ty = Game.player.loc.getY(h); }
+
+            if (tx !== undefined) {
+                ctx.fillStyle = '#B8734D'; ctx.fillRect(tx-5, ty-3, 10, 6);
+                ctx.fillStyle = '#FFF7EA'; ctx.beginPath(); ctx.arc(tx+3, ty, 2.5, 0, Math.PI*2); ctx.fill();
+            }
+
+            if (Game.state === 'TRAVEL' && Game.totalDist > 0) {
+                const bx = w * 0.25, by = h - 120, bw = w * 0.5, bh = 8;
+                const ratio = MathUtils.clamp(Game.travelProgress / Game.totalDist, 0, 1);
+                ctx.fillStyle = 'rgba(255,247,234,0.7)'; ctx.fillRect(bx, by, bw, bh);
+                ctx.fillStyle = Game.activeRoute ? Game.activeRoute.terrainData.color : '#F4E2C8'; ctx.fillRect(bx, by, bw * ratio, bh);
+                ctx.fillStyle = 'rgba(27,27,27,0.6)'; ctx.font = '9px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(Math.floor(ratio*100)+'%', bx + bw/2, by + bh + 10);
+            }
+        },
+
+        renderGeography(ctx, w, h) {
+            const mx = nx => 30 + nx * (w - 60); const my = ny => 50 + (1 - ny) * (h - 100);
+
+            const river = [[0.52,0.0],[0.50,0.12],[0.48,0.25],[0.47,0.38],[0.49,0.50],[0.51,0.58],[0.50,0.68],[0.48,0.78],[0.50,0.88],[0.52,1.0]];
+            ctx.beginPath(); ctx.moveTo(mx(river[0][0]), my(river[0][1]));
+            for(let i=1; i<river.length; i++) ctx.lineTo(mx(river[i][0]), my(river[i][1]));
+            ctx.strokeStyle = '#4E7FA3'; ctx.lineWidth = 4; ctx.globalAlpha = 0.2; ctx.stroke();
+
+            const ws = [[0.32,0.08],[0.42,0.05],[0.48,0.12],[0.45,0.22],[0.38,0.25],[0.30,0.18]];
+            ctx.beginPath(); ctx.moveTo(mx(ws[0][0]), my(ws[0][1]));
+            for(let j=1; j<ws.length; j++) ctx.lineTo(mx(ws[j][0]), my(ws[j][1]));
+            ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.08; ctx.fill();
+
+            const lava = [[0.22,0.48],[0.30,0.45],[0.33,0.52],[0.28,0.56],[0.20,0.53]];
+            ctx.beginPath(); ctx.moveTo(mx(lava[0][0]), my(lava[0][1]));
+            for(let k=1; k<lava.length; k++) ctx.lineTo(mx(lava[k][0]), my(lava[k][1]));
+            ctx.closePath(); ctx.fillStyle = '#14120F'; ctx.globalAlpha = 0.18; ctx.fill();
+
+            const interstates = [
+                [[0.0,0.52],[0.15,0.53],[0.35,0.50],[0.50,0.49],[0.65,0.48],[0.85,0.47],[1.0,0.46]],
+                [[0.50,0.0],[0.51,0.20],[0.52,0.40],[0.53,0.55],[0.55,0.70],[0.58,0.85],[0.60,1.0]]
+            ];
+            ctx.strokeStyle = '#6F6B73'; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.1;
+            interstates.forEach(pts => {
+                ctx.beginPath(); ctx.moveTo(mx(pts[0][0]), my(pts[0][1]));
+                for(let m=1; m<pts.length; m++) ctx.lineTo(mx(pts[m][0]), my(pts[m][1]));
+                ctx.stroke();
+            });
+            ctx.globalAlpha = 1.0;
+        }
+    };
+
+    // ======================================================================
+    // 7. UI MANAGER (DOM)
+    // ======================================================================
+    const UI = {
+        activeModalId: null,
+
+        updateHUD() {
+            const p = Game.player;
+
+            document.getElementById('hudLocation').innerText = p.loc ? p.loc.name : '—';
+            document.getElementById('hudSilver').innerText = p.silver;
+            document.getElementById('hudWater').innerText = Math.floor(p.inventory.WATER);
+            document.getElementById('hudWaterDrain').innerText = Game.state === 'TRAVEL' ? (' -' + Game.lastWaterDrainRate + '/s') : '';
+
+            document.getElementById('hudCond').innerText = Math.floor(p.wagonCondition);
+            document.getElementById('hudCondDrain').innerText = Game.state === 'TRAVEL' ? (' -' + Game.lastCondDrainRate + '/s') : '';
+
+            document.getElementById('hudMorale').innerText = Math.floor(p.crewMorale);
+
+            const load = p.getTotalWeight();
+            const cap = p.getEffectiveMaxCargo();
+            document.getElementById('hudCargo').innerText = load + '/' + cap;
+
+            const dayChip = document.getElementById('hudDay');
+            dayChip.innerText = 'Day ' + Game.day;
+
+            const weatherStr = {clear:'Clear',dust:'Dust',storm:'Storm',heat:'Heat'}[Game.weather] || '—';
+            document.getElementById('hudWeather').innerText = 'Weather: ' + weatherStr;
+
+            const repStr = 'P ' + p.reputation.PUEBLO + ' • N ' + p.reputation.NOMAD + ' • F ' + p.reputation.FED;
+            document.getElementById('hudRep').innerText = repStr;
+
+            const debtEl = document.getElementById('hudDebt');
+            debtEl.innerText = p.debt > 0 ? ('Debt ' + p.debt + 's') : 'Debt 0s';
+            debtEl.className = 'chip' + (p.debt > 0 ? ' warn' : '');
+
+            document.getElementById('barSilver').style.width = Math.min(100, p.silver / 10) + '%';
+            document.getElementById('barWater').style.width = Math.min(100, p.inventory.WATER) + '%';
+            document.getElementById('barCond').style.width = Math.min(100, p.wagonCondition) + '%';
+            document.getElementById('barMorale').style.width = Math.min(100, p.crewMorale) + '%';
+            document.getElementById('barCargo').style.width = Math.min(100, (load / Math.max(1, cap)) * 100) + '%';
+        },
+
+        setBottomStatus(txt, warning) {
+            const el = document.getElementById('statusLabel');
+            el.innerText = txt;
+            el.style.color = warning ? '#C55A4E' : '#1B1B1B';
+        },
+
+        triggerFlash(txt) {
+            const el = document.getElementById('flashMessage');
+            el.innerText = txt;
+            el.style.opacity = 1;
+            Game.flashTimer = 3.5;
+        },
+
+        toggleModal(id, show) {
+            document.getElementById(id).classList[show ? 'add' : 'remove']('active');
+            if (show) this.activeModalId = id;
+            else if (this.activeModalId === id) this.activeModalId = null;
+        },
+
+        showStranded(reason, count) {
+            Game.setState('EVENT');
+            document.getElementById('travelControls').style.display = 'none';
+
+            const p = Game.player;
+            const canPay = p.silver >= 250 && p.inventory.COPPER >= 2;
+            const canPatch = p.inventory.COPPER >= 3;
+            const isFinal = count >= 2;
+
+            let html = '<div class="modal-header"><div><div class="modal-title">Stranded</div><div class="modal-sub">'+reason+'</div></div></div>';
+            html += '<div style="font-weight:800; margin-bottom:8px;">Your caravan is immobilized.</div>';
+            html += '<div style="display:flex; flex-direction:column; gap:8px;">';
+
+            if (canPay) html += '<button class="event-option primary" onclick="Actions.resolveStranded(\'PAY\')">Pay Repair (-250s, -2 Copper, +60 condition)</button>';
+            if (canPatch) html += '<button class="event-option" onclick="Actions.resolveStranded(\'PATCH\')">Patch with Copper (-3 Copper, +40 condition)</button>';
+
+            if (!isFinal) {
+                html += '<button class="event-option" onclick="Actions.resolveStranded(\'STRIP\')">Strip the Wagon (-10 max cargo, +40 condition)</button>';
+                html += '<button class="event-option danger" onclick="Actions.resolveStranded(\'ABANDON\')">Abandon Cargo (drop ~50%, +25 condition)</button>';
+            }
+
+            html += '<button class="event-option danger" onclick="Actions.resolveStranded(\'SURRENDER\')">Give Up (Game Over)</button>';
+            html += '</div>';
+
+            document.getElementById('eventContent').innerHTML = html;
+            this.toggleModal('modalEvent', true);
+        },
+
+        showGameOver(reason) {
+            Game.setState('GAME_OVER');
+            document.getElementById('travelControls').style.display = 'none';
+            const html =
+                '<div class="modal-header">' +
+                    '<div>' +
+                        '<div class="modal-title">Game Over</div>' +
+                        '<div class="modal-sub">'+reason+'</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align:center; margin-top:10px;">' +
+                    '<button class="btn btn-danger" onclick="UI.restartGame()">Restart</button>' +
+                '</div>';
+            document.getElementById('gameOverContent').innerHTML = html;
+            this.toggleModal('modalGameOver', true);
+        },
+
+        showWin() {
+            Game.setState('WIN');
+            document.getElementById('travelControls').style.display = 'none';
+            const html =
+                '<div class="modal-header">' +
+                    '<div>' +
+                        '<div class="modal-title">Equilibrium Achieved</div>' +
+                        '<div class="modal-sub">You brought balance to the caravan economy.</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align:center; margin-top:10px;">' +
+                    '<button class="btn btn-primary" onclick="UI.restartGame()">Start New Run</button>' +
+                '</div>';
+            document.getElementById('gameOverContent').innerHTML = html;
+            this.toggleModal('modalGameOver', true);
+        },
+
+        restartGame() {
+            StorageSys.clearSave();
+            location.reload();
+        },
+
+        openIntel() {
+            const s = Game.player.loc;
+            const rumors = s.rumors.length ? s.rumors.map(r => '<li>'+r.text+' <span class="hint">(age '+r.age+')</span></li>').join('') : '<li>No rumors</li>';
+            const heatRows = Game.routes.map(r => (
+                '<tr><td>'+r.tag+'</td><td>'+r.faction+'</td><td>'+r.enforcement+'</td><td>'+r.fedHeat.toFixed(2)+'</td><td>'+r.banditHeat.toFixed(2)+'</td></tr>'
+            )).join('');
+
+            let priceHistoryHtml = '<div class="hint">No history recorded.</div>';
+            const legalItems = CONSTANTS.ITEMS.filter(i => CONSTANTS.LEGALITY[i] === 'LEGAL');
+            if (legalItems.some(i => s.priceHistory[i] && s.priceHistory[i].length)) {
+                priceHistoryHtml = '<table><tr><th>Item</th><th>History (old → new)</th></tr>' +
+                    legalItems.map(i => {
+                        const hist = s.priceHistory[i] || [];
+                        return '<tr><td>'+i+'</td><td>'+ (hist.join(', ') || '—') +'</td></tr>';
+                    }).join('') +
+                    '</table>';
+            }
+
+            const html =
+                '<div class="modal-header">' +
+                    '<div>' +
+                        '<div class="modal-title">Intel • '+s.name+'</div>' +
+                        '<div class="modal-sub">Rumors, shocks, heat, and pricing signals</div>' +
+                    '</div>' +
+                    '<button class="btn btn-secondary btn-small" onclick="UI.toggleModal(\'modalIntel\', false)">Close</button>' +
+                '</div>' +
+
+                '<div style="margin-bottom:12px;">' +
+                    '<div class="chip-row" style="justify-content:center;">' +
+                        '<span class="chip">Weather: '+Game.weather+'</span>' +
+                        '<span class="chip">Weather TTL: '+Math.floor(Game.weatherDuration)+'s</span>' +
+                        '<span class="chip">Economy: '+Game.globalEconomy.state+'</span>' +
+                        '<span class="chip">'+(Game.activeShock ? ('Shock: ' + Game.activeShock) : 'No shock')+'</span>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div style="font-weight:900; text-transform:uppercase; margin-bottom:6px;">Rumors</div>' +
+                '<ul style="margin-left:20px; margin-bottom:12px;">'+rumors+'</ul>' +
+
+                '<div style="font-weight:900; text-transform:uppercase; margin:12px 0 6px;">Price History</div>' +
+                priceHistoryHtml +
+
+                '<div style="font-weight:900; text-transform:uppercase; margin:12px 0 6px;">Route Heat</div>' +
+                '<table><tr><th>Route</th><th>Faction</th><th>Enf</th><th>Fed Heat</th><th>Bandit Heat</th></tr>' +
+                heatRows +
+                '</table>' +
+
+                '<div class="big-action-row" style="margin-top:12px;">' +
+                    '<button class="btn btn-secondary" onclick="StorageSys.performSave()">Save Now</button>' +
+                    '<button class="btn btn-danger" onclick="StorageSys.clearSave(); UI.triggerFlash(\'Save cleared\');">Clear Save</button>' +
+                '</div>';
+
+            document.getElementById('intelContent').innerHTML = html;
+            this.toggleModal('modalIntel', true);
+        },
+
+        triggerBreakdownEvent() {
+            Game.setState('EVENT');
+            document.getElementById('travelControls').style.display = 'none';
+            const hasCu = Game.player.inventory.COPPER > 0;
+            const hasAg = Game.player.silver >= 150;
+            let html = '<div class="modal-header"><div><div class="modal-title">Wagon Breakdown</div><div class="modal-sub">Axle snapped in rough terrain.</div></div></div>';
+            html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+            html += '<button class="event-option" onclick="Actions.resolveBreakdown(\'STRIP\')">Strip parts (+40 condition, -5 max cargo)</button>';
+            if (hasCu) html += '<button class="event-option" onclick="Actions.resolveBreakdown(\'COPPER\')">Patch with copper (+30 condition, -1 copper)</button>';
+            if (hasAg) html += '<button class="event-option primary" onclick="Actions.resolveBreakdown(\'SILVER\')">Pay repair (full fix, -150s)</button>';
+            html += '</div>';
+            document.getElementById('eventContent').innerHTML = html;
+            this.toggleModal('modalEvent', true);
+        },
+
+        triggerBlockadeEvent() {
+            Game.setState('EVENT');
+            document.getElementById('travelControls').style.display = 'none';
+            document.getElementById('eventContent').innerHTML =
+                '<div class="modal-header"><div><div class="modal-title">Federal Blockade</div><div class="modal-sub">Route sealed. Consider laying low.</div></div></div>' +
+                '<button class="event-option danger" onclick="Actions.resolveBlockadeTurnBack()">Turn Back (-15 water)</button>';
+            this.toggleModal('modalEvent', true);
+        },
+
+        triggerWorldEvent() {
+            Game.setState('EVENT');
+            Game.eventsThisTrip++;
+            document.getElementById('travelControls').style.display = 'none';
+            let html = '<div class="modal-header"><div><div class="modal-title">Trail Event</div><div class="modal-sub">Choose your move.</div></div></div>';
+            const p = Game.player;
+            const roll = Math.random();
+
+            if (roll < 0.2) {
+                html += '<p style="margin:10px 0;">Sandstorm. Visibility is near zero.</p>';
+                html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'SANDSTORM_SHELTER\')">Shelter (lose 5 water, time passes)</button>';
+                html += '<button class="event-option danger" onclick="Actions.resolveTrailEvent(\'SANDSTORM_PUSH\')">Push through (wagon damage)</button>';
+            } else if (roll < 0.4) {
+                html += '<p style="margin:10px 0;">Nomads offer water for silver.</p>';
+                html += '<button class="event-option primary" onclick="Actions.resolveTrailEvent(\'NOMAD_BUY\')">Buy water (-30s, +15 water)</button>';
+                html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'NOMAD_PASS\')">Decline</button>';
+            } else if (roll < 0.6) {
+                const guardMod = p.getGuardMod();
+                const toll = Math.floor(40 * guardMod);
+                html += '<p style="margin:10px 0;">Bandits demand a toll.</p>';
+                html += '<button class="event-option primary" onclick="Actions.resolveTrailEvent(\'BANDIT_PAY\')">Pay toll (-'+toll+'s)</button>';
+                html += '<button class="event-option danger" onclick="Actions.resolveTrailEvent(\'BANDIT_FIGHT\')">Fight (risk cargo loss)</button>';
+                html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'BANDIT_FLEE\')">Flee (-10 water)</button>';
+            } else if (roll < 0.75) {
+                const cacheItem = ['CHILI','SALT','TURQUOISE'][MathUtils.randInt(0,2)];
+                const cacheQty = MathUtils.randInt(2, 5);
+                html += '<p style="margin:10px 0;">You find a cache: '+cacheQty+' '+cacheItem+'.</p>';
+                html += '<button class="event-option primary" onclick="Actions.resolveTrailEvent(\'CACHE_TAKE_' + cacheItem + '_' + cacheQty + '\')">Take it</button>';
+                html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'CACHE_LEAVE\')">Leave it</button>';
+            } else if (roll < 0.9) {
+                const hasPeyote = p.inventory.PEYOTE > 0 && !p.upgrades.has('hidden_compartment');
+                html += '<p style="margin:10px 0;">Federal patrol inspection.</p>';
+                if (hasPeyote) {
+                    html += '<button class="event-option danger" onclick="Actions.resolveTrailEvent(\'FED_SUBMIT\')">Submit (lose peyote)</button>';
+                    html += '<button class="event-option primary" onclick="Actions.resolveTrailEvent(\'FED_BRIBE\')">Bribe (-100s)</button>';
+                    html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'FED_DETOUR\')">Detour (-8 water, -15 wagon)</button>';
+                } else {
+                    html += '<button class="event-option primary" onclick="Actions.resolveTrailEvent(\'FED_CLEAN\')">Submit (clean)</button>';
+                }
+            } else {
+                html += '<p style="margin:10px 0;">The trail is washed out.</p>';
+                html += '<button class="event-option" onclick="Actions.resolveTrailEvent(\'ROUGH_SLOW\')">Pick through (-3 water)</button>';
+                html += '<button class="event-option danger" onclick="Actions.resolveTrailEvent(\'ROUGH_FAST\')">Barrel through (risk wagon)</button>';
+            }
+
+            document.getElementById('eventContent').innerHTML = html;
+            this.toggleModal('modalEvent', true);
+        },
+
+        openRoutePreview(dest) {
+            Game.setState('PREVIEW'); Game.previewTarget = dest;
+            const r = Game.player.loc.routes.find(x => x.getOther(Game.player.loc) === dest);
+
+            const hasIntel = (Game.day - r.lastScouted) < 7 || r.isSafePassage(Game.player.reputation) || Game.player.getCrewCount('scout') > 0;
+            const wfx = CONSTANTS.WEATHER[Game.weather];
+            const bMod = Game.player.upgrades.has('barrels') ? 0.9 : 1.0;
+            const cMod = (Game.player.inventory.PEYOTE > 0 && !Game.player.upgrades.has('hidden_compartment')) ? 1.08 : 1.0;
+
+            const ew = Math.floor(r.baseWaterCost * wfx.h2o * Game.player.getWaterMod() * bMod * cMod * (Game.isNight() ? 1.2 : 1.0));
+            const ed = r.getEffectiveDanger(Game.player.reputation);
+
+            const wTxt = hasIntel ? '~'+ew : Math.floor(ew*0.8)+'-'+Math.floor(ew*1.3)+' (est)';
+            const dTxt = hasIntel ? (ed < 1 ? 'LOW' : (ed < 1.5 ? 'MED' : 'HIGH')) : '???';
+
+            const tier = RepUtils.getTier(RepUtils.getFactionRep(Game.player, dest.faction));
+            const warns = [];
+            if (Game.player.inventory.WATER < ew) warns.push('Low water '+Math.floor(Game.player.inventory.WATER)+'/'+ew);
+            if (Game.player.getBreakdownChance() > 0.05) warns.push('Breakdown risk high');
+            if (Game.player.getUpkeepCost() > 0) warns.push('Crew upkeep '+Game.player.getUpkeepCost()+'s/day');
+            if (cMod > 1.0) warns.push('Hidden load strain (+8% water)');
+            if (r.fedHeat >= 2.0 && r.faction === 'FED') warns.push('Active blockade (lay low to slip past)');
+
+            let html = '<div class="modal-header"><div><div class="modal-title">'+r.tag+'</div><div class="modal-sub">'+Game.player.loc.name+' → '+dest.name+'</div></div>';
+            html += '<button class="btn btn-secondary btn-small" onclick="UI.toggleModal(\'modalPreview\', false); Game.setState(\'MAP\'); UI.setBottomStatus(\'Tap a destination to travel.\');">Close</button></div>';
+
+            html += '<div class="chip-row" style="margin-bottom:8px;">';
+            html += '<span class="chip">Enforcement: '+r.enforcement+'</span>';
+            html += '<span class="chip">Patrol: '+r.faction+'</span>';
+            html += '<span class="chip">Heat F/B: '+r.fedHeat.toFixed(2)+' / '+r.banditHeat.toFixed(2)+'</span>';
+            if (r.isSafePassage(Game.player.reputation)) html += '<span class="chip good">Safe Passage</span>';
+            html += '</div>';
+
+            html += '<div style="font-size:13px; font-weight:800; margin:8px 0;">Water: '+wTxt+' | Danger: '+dTxt+'</div>';
+            warns.forEach(w => html += '<div class="chip warn" style="margin:4px 0;">'+w+'</div>');
+
+            if (r.fedHeat > 0.1 && r.faction === 'FED') html += '<button class="btn btn-secondary btn-small" onclick="Actions.previewBribe()">Bribe Magistrate (-'+r.bribeCost+'s)</button>';
+            if (r.banditHeat > 0.1) html += '<button class="btn btn-secondary btn-small" onclick="Actions.previewEscort()" style="margin-left:6px;">Hire Escort (-20s)</button>';
+
+            html += '<div class="hint" style="margin:10px 0;">'+dest.name+' ['+tier+'] • Wants: '+dest.buysHigh.join(', ')+' • Produces: '+dest.specialty+'</div>';
+
+            html += '<div class="big-action-row"><button class="btn btn-secondary" onclick="UI.toggleModal(\'modalPreview\', false); Game.setState(\'MAP\'); UI.setBottomStatus(\'Tap a destination to travel.\');">Cancel</button><button class="btn btn-primary" onclick="Actions.embark()">Travel This Route</button></div>';
+
+            document.getElementById('previewContent').innerHTML = html;
+            this.toggleModal('modalPreview', true);
+        },
+
+        triggerGateCheckEvent(s) {
+            Game.setState('EVENT');
+            let html = '<div class="modal-header"><div><div class="modal-title">Federal Gate Inspection</div><div class="modal-sub">'+s.name+' checkpoint</div></div></div>';
+            html += '<p style="margin:10px 0;">Known smuggler. They are searching wagons.</p>';
+            html += '<div style="display:flex; flex-direction:column; gap:8px;">';
+            if (Game.player.inventory.PEYOTE > 0) {
+                html += '<button class="event-option danger" onclick="Actions.resolveGateCheck(\'SUBMIT\')">Submit (lose peyote, fine)</button>';
+            } else {
+                html += '<button class="event-option primary" onclick="Actions.resolveGateCheck(\'CLEAN\')">Submit (clean)</button>';
+            }
+            html += '<button class="event-option" onclick="Actions.resolveGateCheck(\'BRIBE\')">Bribe guards (-200s)</button>';
+            html += '<button class="event-option" onclick="Actions.resolveGateCheck(\'TURN_BACK\')">Turn back (-15 water)</button>';
+            html += '</div>';
+            document.getElementById('eventContent').innerHTML = html;
+            this.toggleModal('modalEvent', true);
+        },
+
+        openMarket() {
+            if (Game.state === 'EVENT') return;
+            Game.setState('MARKET'); Game.marketTab = 'TRADE';
+            const s = Game.player.loc;
+
+            if (s.embargoTimer > 0) {
+                this.triggerFlash('Market embargoed');
+                this.renderMarket(); this.toggleModal('modalMarket', true); this.updateHUD();
+                return;
+            }
+
+            if (s.faction === 'PUEBLO' && Game.player.reputation.PUEBLO < CONSTANTS.REP_TIERS.NEUTRAL) {
+                this.triggerFlash('Pueblo refuses entry');
+                this.renderMarket(); this.toggleModal('modalMarket', true); this.updateHUD();
+                return;
+            }
+
+            if (!Game.visitProcessed) {
+                Game.visitProcessed = true;
+
+                if (s.faction === 'FED' && Game.player.debt > 0) { this.triggerFlash('Federal garnishment active'); }
+                if (s.faction === 'FED' && Game.player.smugglerLevel > 0) {
+                    const tax = 10 * Game.player.smugglerLevel;
+                    if (Game.player.silver >= tax) { Game.player.silver -= tax; this.triggerFlash('Inspection tax -'+tax+'s'); }
+                    else { Game.player.debt += tax; this.triggerFlash('Inspection tax added to debt'); }
+                }
+
+                s.generateContracts(Game.player, Game.day);
+                s.snapshotPrices(Game.player);
+                s.routes.forEach(r => r.lastScouted = Game.day);
+                if (Game.player.getCrewCount('scout') > 0) Game.routes.forEach(r => r.lastScouted = Game.day);
+
+                const expired = Game.player.tickContracts();
+                expired.forEach(c => {
+                    Game.player.updateRep(c.faction, -5);
+                    const destSettlement = Game.settlements.find(set => set.name === c.dest);
+                    if (destSettlement) destSettlement.embargoTimer = 5;
+                    UI.triggerFlash('Contract expired (rep hit + embargo)');
+                });
+
+                StorageSys.triggerAutoSave();
+            }
+
+            if (Game.player.contracts.filter(c => c.canDeliver(Game.player, s.name)).length > 0) Game.marketTab = 'CONTRACTS';
+
+            this.renderMarket(); this.toggleModal('modalMarket', true); this.updateHUD();
+        },
+
+        leaveMarket() {
+            this.toggleModal('modalMarket', false);
+            Game.setState('MAP');
+            this.setBottomStatus('Tap a destination to travel.');
+        },
+
+        renderMarket() {
+            const s = Game.player.loc;
+            const repVal = RepUtils.getFactionRep(Game.player, s.faction);
+            const tier = RepUtils.getTier(repVal);
+
+            let html = '<div class="modal-header"><div><div class="modal-title">'+s.name+' • '+s.faction+'</div><div class="modal-sub">'+s.desc+'</div></div><button class="btn btn-secondary btn-small" onclick="UI.leaveMarket()">Close</button></div>';
+
+            if (tier === 'HOSTILE' || s.embargoTimer > 0 || (s.faction === 'PUEBLO' && repVal < CONSTANTS.REP_TIERS.NEUTRAL)) {
+                html += '<div style="text-align:center; color:#C55A4E; padding:20px;">Market closed.</div><div class="big-action-row"><button class="btn btn-primary" onclick="UI.leaveMarket()">Return to Map</button></div>';
+                document.getElementById('marketContent').innerHTML = html; return;
+            }
+
+            html += '<div class="tabs">';
+            html += '<button class="tab-btn '+(Game.marketTab === 'TRADE' ? 'active' : '')+'" onclick="Game.marketTab=\'TRADE\'; UI.renderMarket();">Trade</button>';
+            if (Game.player.inventory.PEYOTE > 0 || s.specialty === 'PEYOTE') html += '<button class="tab-btn '+(Game.marketTab === 'ILLICIT' ? 'active' : '')+'" onclick="Game.marketTab=\'ILLICIT\'; UI.renderMarket();">Illicit</button>';
+            html += '<button class="tab-btn '+(Game.marketTab === 'CONTRACTS' ? 'active' : '')+'" onclick="Game.marketTab=\'CONTRACTS\'; UI.renderMarket();">Contracts</button>';
+            html += '<button class="tab-btn '+(Game.marketTab === 'OUTFITTER' ? 'active' : '')+'" onclick="Game.marketTab=\'OUTFITTER\'; UI.renderMarket();">Outfit</button>';
+            html += '<button class="tab-btn '+(Game.marketTab === 'CARAVAN' ? 'active' : '')+'" onclick="Game.marketTab=\'CARAVAN\'; UI.renderMarket();">Caravan</button>';
+            html += '</div><div style="min-height: 220px;">';
+
+            if (Game.marketTab === 'TRADE') html += this.renderTradeTab(s);
+            else if (Game.marketTab === 'ILLICIT') html += this.renderIllicitTab(s);
+            else if (Game.marketTab === 'CONTRACTS') html += this.renderContractsTab(s);
+            else if (Game.marketTab === 'OUTFITTER') html += this.renderOutfitterTab(s);
+            else if (Game.marketTab === 'CARAVAN') html += this.renderCaravanTab(s);
+
+            html += '</div><div class="big-action-row" style="margin-top:12px;"><button class="btn btn-primary" onclick="UI.leaveMarket()">Return to Map</button></div>';
+            document.getElementById('marketContent').innerHTML = html;
+        },
+
+        renderTradeTab(s) {
+            let h = '<div style="text-align:center; margin-bottom:8px;"><button class="btn btn-secondary btn-small" onclick="Game.batchSize = Game.batchSize === 1 ? 5 : 1; UI.renderMarket();">Batch: '+Game.batchSize+'</button></div>';
+            h += '<table><tr><th>Item</th><th>Stock</th><th>You</th><th style="text-align:center">Buy</th><th style="text-align:center">Sell</th></tr>';
+
+            CONSTANTS.ITEMS.forEach(i => {
+                if (CONSTANTS.LEGALITY[i] === 'ILLEGAL') return;
+                const bp = s.getPrice(i, Game.player, true), sp = s.getPrice(i, Game.player, false);
+                const repVal = RepUtils.getFactionRep(Game.player, s.faction);
+                const isLocked = s.specGoods && s.specGoods.length > 0 && s.specGoods.includes(i) && repVal < CONSTANTS.REP_TIERS.FRIENDLY;
+                let acts = '';
+                if (isLocked) acts = '<td colspan="2" style="color:#C55A4E; font-size:10px; text-align:center;">Locked (Need Friendly)</td>';
+                else {
+                    acts = '<td style="text-align:center"><button class="btn btn-secondary btn-small" onclick="Actions.buy(\''+i+'\', '+bp+')">Buy '+(bp*Game.batchSize)+'s</button></td>';
+                    acts += '<td style="text-align:center">'+(Game.player.inventory[i] > 0 ? '<button class="btn btn-primary btn-small" onclick="Actions.sell(\''+i+'\', '+sp+')">Sell '+(sp*Game.batchSize)+'s</button>' : '')+'</td>';
+                }
+                h += '<tr style="'+(isLocked ? 'color:var(--slate)' : (s.buysHigh.includes(i) ? 'color:var(--sun-deep)' : ''))+'">';
+                h += '<td>'+(isLocked ? '🔒 ' : '')+i+'</td><td>'+s.inventory[i]+'</td><td>'+Game.player.inventory[i]+'</td>'+acts;
+                h += '</tr>';
+            });
+
+            const hasAnything = CONSTANTS.ITEMS.some(i => i !== 'WATER' && Game.player.inventory[i] > 0);
+            if (hasAnything) {
+                h += '</table><div style="margin-top:10px; border-top:2px dashed var(--ui-border); padding-top:8px; text-align:center; font-size:11px; color:var(--slate); text-transform:uppercase; font-weight:800;">Discard Cargo</div><table>';
+                CONSTANTS.ITEMS.forEach(i => {
+                    if (i === 'WATER' || Game.player.inventory[i] <= 0) return;
+                    h += '<tr><td>'+i+' ('+Game.player.inventory[i]+')</td><td style="text-align:right"><button class="btn btn-danger btn-small" onclick="Actions.discard(\''+i+'\')">Drop '+Game.batchSize+'</button></td></tr>';
+                });
+            }
+            return h + '</table>';
+        },
+
+        renderIllicitTab(s) {
+            const cLvl = Game.player.getContactLevel(s.name);
+            const hasAccess = Game.player.hasBlackMarketAccess(s);
+
+            if (!hasAccess) {
+                return '<div style="text-align:center; padding:30px; color:#C55A4E; font-weight:800;">No buyers found.<div class="hint">You need contacts, Nomad rep, or rumors.</div><br><button class="btn btn-secondary" onclick="Actions.seekUnderworld()">Seek Contact (-2h)</button></div>';
+            }
+
+            const cStatus = cLvl < 20 ? 'Sketchy' : cLvl < 50 ? 'Unstable' : cLvl < 80 ? 'Reliable' : 'Ironclad';
+            const baseP = s.basePrices.PEYOTE * s.demand.PEYOTE * Math.max(0.3, 40.0 / Math.max(1, s.inventory.PEYOTE));
+            const avgHeat = s.routes.reduce((sum, r) => sum + r.fedHeat, 0) / Math.max(1, s.routes.length);
+            const estPrice = Math.floor(baseP * (1.0 + (avgHeat * 0.5)));
+
+            let h = '<div style="text-align:center; font-weight:800; text-transform:uppercase; margin-bottom:8px;">Quiet Deals</div>';
+            h += '<div class="chip-row" style="justify-content:center; margin-bottom:10px;"><span class="chip">Network: '+cStatus+' ('+cLvl+'/100)</span><span class="chip">Est: '+estPrice+'s</span></div>';
+            h += '<div class="chip-row" style="justify-content:center; margin-bottom:10px;"><span class="chip">Your Stock: '+Game.player.inventory.PEYOTE+'</span></div>';
+
+            if (Game.player.inventory.PEYOTE > 0) {
+                h += '<div style="text-align:center; margin-bottom:8px;"><button class="btn btn-secondary btn-small" onclick="Game.batchSize = Game.batchSize === 1 ? 5 : 1; UI.renderMarket();">Batch: '+Math.min(Game.batchSize, Game.player.inventory.PEYOTE)+'</button></div>';
+                h += '<div style="display:flex; flex-direction:column; gap:8px;">';
+                h += '<button class="event-option" onclick="Actions.dealIllicit('+estPrice+', \'QUICK\')">Quick Fence (fast, risky)</button>';
+                h += '<button class="event-option primary" onclick="Actions.dealIllicit('+estPrice+', \'CAUTIOUS\')">Cautious Deal (slow, safer)</button>';
+                h += '<button class="event-option danger" onclick="Actions.dealIllicit('+estPrice+', \'ALL\')">Sell All</button>';
+                h += '</div>';
+            }
+            return h;
+        },
+
+        renderContractsTab(s) {
+            let h = '<div style="font-weight:900; text-transform:uppercase; margin-bottom:6px;">Available Contracts</div>';
+            if (s.faction === 'FED' && Game.player.isSmuggler) h += '<div style="color:#C55A4E; font-size:11px;">Federation refuses known smugglers.</div>';
+            else s.contracts.forEach((c, idx) => { h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>'+c.summary()+'</span><button class="btn btn-primary btn-small" onclick="Actions.takeContract('+idx+')">Take</button></div>'; });
+
+            h += '<div style="font-weight:900; text-transform:uppercase; margin:12px 0 6px;">Active Contracts ('+Game.player.contracts.length+')</div>';
+            Game.player.contracts.forEach((c, idx) => {
+                const canDel = c.canDeliver(Game.player, s.name);
+                h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;">';
+                h += '<div><div>'+c.summary()+'</div><div class="hint">'+c.tripsRemaining+' trips left</div></div>';
+                h += (canDel ? '<button class="btn btn-primary btn-small" onclick="Actions.deliverContract('+idx+')">Deliver</button>' : '');
+                h += '</div>';
+            });
+            return h;
+        },
+
+        renderOutfitterTab(s) {
+            let h = '<div style="font-weight:900; text-transform:uppercase; margin-bottom:6px;">Upgrades & Repairs</div>';
+            if (Game.player.maxCargo < 120) h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Heavy Axles (+20 cargo)<div class="hint">800s + 5 Copper</div></span><button class="btn btn-primary btn-small" onclick="Actions.buyUpgrade(\'axles\', 800, 5)">Buy</button></div>';
+            if (!Game.player.upgrades.has('barrels')) h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Water Barrels (-10% water)<div class="hint">400s</div></span><button class="btn btn-primary btn-small" onclick="Actions.buyUpgrade(\'barrels\', 400, 0)">Buy</button></div>';
+            if (!Game.player.upgrades.has('hidden_compartment')) h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Hidden Compartment<div class="hint">500s + 3 Copper</div></span><button class="btn btn-primary btn-small" onclick="Actions.buyUpgrade(\'hidden_compartment\', 500, 3)">Buy</button></div>';
+
+            if (Game.player.wagonCondition < 80) {
+                const cost = Math.floor((100 - Game.player.wagonCondition) * 3);
+                h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Repair Wagon<div class="hint">'+cost+'s + 2 Copper</div></span><button class="btn btn-primary btn-small" onclick="Actions.repairWagon('+cost+')">Fix</button></div>';
+            }
+            h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Hire Local Scout<div class="hint">150s</div></span><button class="btn btn-secondary btn-small" onclick="Actions.buyIntel()">Hire</button></div>';
+            if (s.faction === 'FED') h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Magistrate Bribe<div class="hint">300s</div></span><button class="btn btn-danger btn-small" onclick="Actions.buyBribe()">Pay</button></div>';
+            if (s.faction === 'FED' && Game.player.debt > 0) {
+                h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;"><span>Clear Debt<div class="hint">Owe '+Game.player.debt+'s</div></span><button class="btn btn-danger btn-small" onclick="Actions.payDebt()">Pay</button></div>';
+            }
+            return h;
+        },
+
+        renderCaravanTab(s) {
+            let h = '<div style="font-weight:900; text-transform:uppercase; margin-bottom:6px;">Caravan Status</div>';
+            h += '<div class="hint">Upkeep: '+Game.player.getUpkeepCost()+'s/day</div>';
+
+            h += '<div style="font-weight:900; text-transform:uppercase; margin:10px 0 6px;">Crew</div>';
+            for (const role in CONSTANTS.CREW) {
+                const info = CONSTANTS.CREW[role], count = Game.player.getCrewCount(role);
+                h += '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #D6B58C; padding:6px 0;">';
+                h += '<div><div style="font-weight:800;">'+role.toUpperCase()+': '+count+'/'+info.max+'</div><div class="hint">'+info.cost+'s/day • '+info.desc+'</div></div>';
+                h += '<div>'+(count < info.max ? '<button class="btn btn-primary btn-small" onclick="Actions.crew(\'hire\', \''+role+'\')">Hire '+info.hire+'s</button>' : '');
+                h += (count > 0 ? '<button class="btn btn-danger btn-small" onclick="Actions.crew(\'fire\', \''+role+'\')">Fire</button>' : '')+'</div></div>';
+            }
+
+            let campCost = '3 water', campMorale = '+15 morale';
+            if (s.faction === 'PUEBLO' && Game.player.reputation.PUEBLO >= CONSTANTS.REP_TIERS.FRIENDLY) { campCost = 'Free'; campMorale = 'Full morale'; }
+            else if (s.faction === 'CHECKERBOARD') { campCost = 'Free'; campMorale = '+10 morale'; }
+            else if (s.faction === 'FED') { campCost = '5s'; campMorale = '+20 morale'; }
+
+            h += '<div style="text-align:center; margin-top:14px;"><button class="btn btn-primary" onclick="Actions.campInTown()">Camp Until Dawn<br><span class="hint">Cost: '+campCost+' • '+campMorale+'</span></button></div>';
+            return h;
+        },
+
+        closeEvent(msg) {
+            UI.toggleModal('modalEvent', false); UI.triggerFlash(msg); Game.setState('TRAVEL');
+            UI.updateHUD(); Game.eventCooldown = MathUtils.randFloat(30, 80); Game.player.adjustMorale(-2);
+            document.getElementById('travelControls').style.display = 'flex';
+        }
+    };
+
+    // ======================================================================
+    // 8. ACTIONS MANAGER
+    // ======================================================================
+    const Actions = {
+        embark() {
+            UI.toggleModal('modalPreview', false); Game.setState('TRAVEL');
+            Game.targetDest = Game.previewTarget;
+            Game.activeRoute = Game.player.loc.routes.find(x => x.getOther(Game.player.loc) === Game.targetDest);
+            Game.totalDist = Game.activeRoute.pixelDist; Game.travelProgress = 0;
+            Game.startPos = { x: Game.player.loc.getX(Game.width), y: Game.player.loc.getY(Game.height) };
+            Game.currentTokenPos = { x: Game.startPos.x, y: Game.startPos.y };
+            Game.eventsThisTrip = 0; Game.starvationCount = 0; Game.spoilageTimer = 0;
+            Game.setPosture('STEADY');
+            document.getElementById('travelControls').style.display = 'flex';
+            UI.setBottomStatus('Traveling to ' + Game.targetDest.name + '…');
+            Game.eventCooldown = MathUtils.randFloat(30, Math.max(40, Game.totalDist * 0.5));
+        },
+
+        previewBribe() {
+            const r = Game.player.loc.routes.find(x => x.getOther(Game.player.loc) === Game.previewTarget);
+            if (Game.player.silver >= r.bribeCost) { Game.player.silver -= r.bribeCost; r.fedHeat = 0; r.bribeCost += 50; UI.updateHUD(); UI.openRoutePreview(Game.previewTarget); StorageSys.triggerAutoSave(); }
+        },
+        previewEscort() {
+            const r = Game.player.loc.routes.find(x => x.getOther(Game.player.loc) === Game.previewTarget);
+            if (Game.player.silver >= 20) { Game.player.silver -= 20; r.banditHeat = 0; UI.updateHUD(); UI.openRoutePreview(Game.previewTarget); StorageSys.triggerAutoSave(); }
+        },
+
+        buy(item, p) {
+            const s = Game.player.loc;
+            let q = Math.min(Game.batchSize, s.inventory[item], Math.floor(Game.player.silver / p));
+            if (CONSTANTS.PROPS[item].w > 0) {
+                if (item === 'PEYOTE' && !Game.player.upgrades.has('hidden_compartment')) {
+                    const maxAfter = Math.floor(Game.player.maxCargo * 0.85);
+                    const cap = Math.floor((maxAfter - Game.player.getTotalWeight()) / CONSTANTS.PROPS[item].w);
+                    q = Math.min(q, cap);
+                } else {
+                    q = Math.min(q, Math.floor(Game.player.getFreeCapacity() / CONSTANTS.PROPS[item].w));
+                }
+            }
+            if (q <= 0) return;
+            Game.player.silver -= p * q; Game.player.inventory[item] += q; s.transact(item, q);
+            UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+        sell(item, p) {
+            const s = Game.player.loc; const q = Math.min(Game.batchSize, Game.player.inventory[item]);
+            if (q <= 0) return;
+            let actualPrice = p * q;
+            if (s.faction === 'FED' && Game.player.debt > 0) {
+                const garnish = Math.floor(actualPrice * 0.2);
+                actualPrice -= garnish; Game.player.debt = Math.max(0, Game.player.debt - garnish);
+                UI.triggerFlash('Garnishment: -'+garnish+'s');
+            }
+            Game.player.silver += actualPrice; Game.player.inventory[item] -= q; s.transact(item, -q);
+            UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+
+        discard(item) {
+            const dropped = Game.player.discardItem(item, Game.batchSize);
+            if (dropped > 0) { UI.triggerFlash('Dropped '+dropped+' '+item); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave(); }
+        },
+
+        seekUnderworld() {
+            Game.gameTimeMinutes += 120;
+            const s = Game.player.loc;
+            const gain = MathUtils.randInt(5, 15);
+            Game.player.addContact(s.name, gain);
+            if (Game.player.hasBlackMarketAccess(s)) {
+                Game.marketTab = 'ILLICIT';
+                UI.triggerFlash('Contact found (+'+gain+')');
+            } else {
+                UI.triggerFlash('Word spreading (+'+gain+')');
+            }
+            UI.renderMarket();
+            StorageSys.triggerAutoSave();
+        },
+
+        dealIllicit(estPrice, mode) {
+            const s = Game.player.loc;
+            let q;
+            if (mode === 'ALL') { q = Game.player.inventory.PEYOTE; mode = 'CAUTIOUS'; }
+            else { q = Math.min(Game.batchSize, Game.player.inventory.PEYOTE); }
+            if (q <= 0) return;
+            Game.gameTimeMinutes += (mode === 'QUICK' ? 60 : 360);
+
+            let risk = s.getIllicitDealRisk(Game.player);
+            if (mode === 'CAUTIOUS') risk *= 0.3;
+
+            if (Math.random() < risk) {
+                const rType = Math.random();
+                if (rType < 0.33) UI.triggerFlash('Buyer spooked. Time lost.');
+                else if (rType < 0.66) {
+                    Game.player.inventory.PEYOTE -= Math.max(1, Math.floor(q * 0.5));
+                    Game.player.silver += Math.floor(estPrice * q * 0.3);
+                    UI.triggerFlash('Ripped off. Partial loss.');
+                } else {
+                    Game.player.inventory.PEYOTE = 0; Game.player.updateRep('FED', -10);
+                    Game.player.smugglerLevel = Math.min(5, Game.player.smugglerLevel + 1); Game.player.isSmuggler = true;
+
+                    if (Game.player.silver >= 500) Game.player.silver -= 500;
+                    else { Game.player.debt += (500 - Game.player.silver); Game.player.silver = 0; }
+
+                    UI.triggerFlash('Sting operation! Fined 500s.');
+                }
+            } else {
+                const cLvl = Game.player.getContactLevel(s.name);
+                let variance = cLvl >= 80 ? 1.0 : MathUtils.randFloat(0.7, 1.4);
+                if (mode === 'CAUTIOUS') variance = MathUtils.clamp(variance, 0.9, 1.1);
+
+                const finalPrice = Math.floor(estPrice * variance);
+
+                let payout = finalPrice * q;
+                if (s.faction === 'FED' && Game.player.debt > 0) {
+                    const garnish = Math.floor(payout * 0.2);
+                    payout -= garnish; Game.player.debt = Math.max(0, Game.player.debt - garnish);
+                }
+
+                Game.player.silver += payout; Game.player.inventory.PEYOTE -= q; s.transact('PEYOTE', -q);
+                Game.player.addContact(s.name, 5 + q);
+                Game.player.addSmugglerXP(5 + q * 2);
+                Game.globalEconomy.illicitVol += q;
+                UI.triggerFlash('Deal done: +'+payout+'s');
+            }
+            UI.updateHUD();
+            if (Game.player.inventory.PEYOTE <= 0) Game.marketTab = 'TRADE';
+            UI.renderMarket();
+            StorageSys.triggerAutoSave();
+        },
+        takeContract(idx) {
+            if (Game.player.contracts.length >= 5) { UI.triggerFlash('Max 5 contracts'); return; }
+            Game.player.contracts.push(Game.player.loc.contracts.splice(idx, 1)[0]); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+        deliverContract(idx) {
+            const c = Game.player.contracts.splice(idx, 1)[0]; c.complete(Game.player);
+            UI.triggerFlash('Paid '+c.pay+'s'); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+        buyUpgrade(type, cost, cuCost) {
+            if (Game.player.silver >= cost && (cuCost === 0 || Game.player.inventory.COPPER >= cuCost)) {
+                Game.player.silver -= cost; Game.player.inventory.COPPER -= cuCost;
+                if (type === 'axles') Game.player.maxCargo += 20; else Game.player.upgrades.add(type);
+                UI.triggerFlash('Upgrade installed'); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+            } else UI.triggerFlash('Need '+cost+'s' + (cuCost > 0 ? ' + '+cuCost+' Cu' : ''));
+        },
+        repairWagon(cost) {
+            if (Game.player.silver >= cost && Game.player.inventory.COPPER >= 2) {
+                Game.player.silver -= cost; Game.player.inventory.COPPER -= 2;
+                Game.player.wagonCondition = 100; Game.player.adjustMorale(10);
+                UI.triggerFlash('Wagon repaired'); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+            } else UI.triggerFlash('Need '+cost+'s + 2 Cu');
+        },
+        buyIntel() {
+            if (Game.player.silver >= 150) {
+                Game.player.silver -= 150; Game.routes.forEach(r => r.lastScouted = Game.day);
+                UI.triggerFlash('Routes revealed'); UI.updateHUD(); StorageSys.triggerAutoSave();
+            } else UI.triggerFlash('Need 150s');
+        },
+        buyBribe() {
+            if (Game.player.silver >= 300) {
+                Game.player.silver -= 300; Game.player.loc.routes.forEach(r => r.fedHeat = 0);
+                UI.triggerFlash('Heat cleared'); UI.updateHUD(); StorageSys.triggerAutoSave();
+            } else UI.triggerFlash('Need 300s');
+        },
+        payDebt() {
+            if (Game.player.debt > 0 && Game.player.silver > 0) {
+                const payment = Math.min(Game.player.silver, Game.player.debt);
+                Game.player.silver -= payment; Game.player.debt -= payment;
+                UI.triggerFlash('Paid '+payment+'s'); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+            }
+        },
+        crew(act, role) {
+            if (act === 'hire') { if(Game.player.hireCrew(role)) UI.triggerFlash(role.toUpperCase()+' hired'); else UI.triggerFlash('Cannot hire'); }
+            else { if(Game.player.fireCrew(role)) UI.triggerFlash(role.toUpperCase()+' fired'); }
+            UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+        campInTown() {
+            const s = Game.player.loc, rv = Game.player.reputation[s.faction] || 0;
+            if (s.faction === 'PUEBLO' && rv >= CONSTANTS.REP_TIERS.FRIENDLY) { Game.player.adjustMorale(100); }
+            else if (s.faction === 'CHECKERBOARD') { Game.player.adjustMorale(10); }
+            else if (s.faction === 'FED') {
+                if (Game.player.silver >= 5) { Game.player.silver -= 5; Game.player.adjustMorale(20); } else { UI.triggerFlash('Need 5s'); return; }
+            } else {
+                if (Game.player.inventory.WATER >= 3) { Game.player.inventory.WATER -= 3; Game.player.adjustMorale(15); } else { UI.triggerFlash('Need 3 water'); return; }
+            }
+            Game.gameTimeMinutes += 45; Game.settlements.forEach(n => { n.simulateTime(6); n.simulateInterTrade(); });
+            UI.triggerFlash('Morning comes'); UI.updateHUD(); UI.renderMarket(); StorageSys.triggerAutoSave();
+        },
+
+        resolveBreakdown(fix) {
+            if (fix === 'STRIP') {
+                Game.player.maxCargo = Math.max(20, Game.player.maxCargo - 5); Game.player.wagonCondition = Math.min(100, Game.player.wagonCondition + 40);
+                UI.closeEvent('Wagon stripped');
+            } else if (fix === 'COPPER') {
+                Game.player.inventory.COPPER--; Game.player.wagonCondition = Math.min(100, Game.player.wagonCondition + 30);
+                UI.closeEvent('Wagon patched');
+            } else if (fix === 'SILVER') {
+                Game.player.silver -= 150; Game.player.wagonCondition = 100;
+                UI.closeEvent('Wagon repaired');
+            }
+            StorageSys.triggerAutoSave();
+        },
+
+        resolveStranded(choice) {
+            const p = Game.player;
+            if (choice === 'PAY') {
+                if (p.silver >= 250 && p.inventory.COPPER >= 2) {
+                    p.silver -= 250; p.inventory.COPPER -= 2; p.wagonCondition = Math.min(100, p.wagonCondition + 60);
+                    p.adjustMorale(5);
+                    Game.strandedActive = false;
+                    UI.toggleModal('modalEvent', false);
+                    UI.triggerFlash('Repairs paid');
+                    Game.setState(Game.targetDest ? 'TRAVEL' : 'MAP');
+                } else UI.triggerFlash('Need 250s + 2 Copper');
+            } else if (choice === 'PATCH') {
+                if (p.inventory.COPPER >= 3) {
+                    p.inventory.COPPER -= 3; p.wagonCondition = Math.min(100, p.wagonCondition + 40);
+                    p.adjustMorale(3);
+                    Game.strandedActive = false;
+                    UI.toggleModal('modalEvent', false);
+                    UI.triggerFlash('Patched with copper');
+                    Game.setState(Game.targetDest ? 'TRAVEL' : 'MAP');
+                } else UI.triggerFlash('Need 3 Copper');
+            } else if (choice === 'STRIP') {
+                if (p.maxCargo <= 20) {
+                    UI.showGameOver('No parts left to strip.');
+                    return;
+                }
+                p.maxCargo = Math.max(20, p.maxCargo - 10);
+                p.wagonCondition = Math.min(100, p.wagonCondition + 40);
+                p.adjustMorale(-5);
+                Game.strandedActive = false;
+                UI.toggleModal('modalEvent', false);
+                UI.triggerFlash('Stripped for parts');
+                Game.setState(Game.targetDest ? 'TRAVEL' : 'MAP');
+            } else if (choice === 'ABANDON') {
+                let dropped = 0;
+                CONSTANTS.ITEMS.forEach(i => {
+                    if (i === 'WATER') return;
+                    const lose = Math.floor((p.inventory[i] || 0) * 0.5);
+                    if (lose > 0) { p.inventory[i] -= lose; dropped += lose; }
+                });
+                p.wagonCondition = Math.min(100, p.wagonCondition + 25);
+                p.adjustMorale(-8);
+                Game.strandedActive = false;
+                UI.toggleModal('modalEvent', false);
+                UI.triggerFlash('Abandoned cargo ('+dropped+' items)');
+                Game.setState(Game.targetDest ? 'TRAVEL' : 'MAP');
+            } else if (choice === 'SURRENDER') {
+                UI.showGameOver('Stranded in the desert.');
+                return;
+            }
+            UI.updateHUD();
+            StorageSys.triggerAutoSave();
+        },
+
+        resolveBlockadeTurnBack() {
+            Game.player.inventory.WATER = Math.max(0, Game.player.inventory.WATER - 15);
+            Game.player.adjustMorale(-5);
+            UI.toggleModal('modalEvent', false);
+            Game.targetDest = null; Game.activeRoute = null;
+            document.getElementById('travelControls').style.display = 'none';
+            Game.setState('MAP');
+            Game.visitProcessed = true;
+            UI.triggerFlash('Turned back');
+            UI.setBottomStatus('Tap a destination to travel.');
+            UI.updateHUD();
+            StorageSys.triggerAutoSave();
+        },
+
+        resolveTrailEvent(action) {
+            const p = Game.player;
+            if (action === 'SANDSTORM_SHELTER') {
+                p.inventory.WATER = Math.max(0, p.inventory.WATER - 5);
+                Game.gameTimeMinutes += 120;
+                UI.closeEvent('Sheltered from storm');
+            } else if (action === 'SANDSTORM_PUSH') {
+                p.degradeCondition(3.0);
+                UI.closeEvent('Pushed through (damage)');
+            } else if (action === 'NOMAD_BUY') {
+                if (p.silver >= 30) { p.silver -= 30; p.inventory.WATER += 15; UI.closeEvent('Bought water'); }
+                else { UI.triggerFlash('Not enough silver'); }
+            } else if (action === 'NOMAD_PASS') {
+                UI.closeEvent('Declined');
+            } else if (action === 'BANDIT_PAY') {
+                const toll = Math.floor(40 * p.getGuardMod());
+                if (p.silver >= toll) { p.silver -= toll; UI.closeEvent('Paid toll'); }
+                else { UI.triggerFlash('Not enough silver'); }
+            } else if (action === 'BANDIT_FIGHT') {
+                if (Math.random() < 0.4 * p.getGuardMod()) {
+                    const lostItem = CONSTANTS.ITEMS.filter(i => p.inventory[i] > 0 && i !== 'WATER');
+                    if (lostItem.length > 0) {
+                        const item = lostItem[MathUtils.randInt(0, lostItem.length-1)];
+                        const lost = Math.max(1, Math.floor(p.inventory[item] * 0.3));
+                        p.inventory[item] -= lost;
+                        UI.closeEvent('Lost '+lost+' '+item);
+                    } else { UI.closeEvent('They found nothing'); }
+                } else {
+                    p.adjustMorale(5);
+                    UI.closeEvent('Fought them off');
+                }
+            } else if (action === 'BANDIT_FLEE') {
+                p.inventory.WATER = Math.max(0, p.inventory.WATER - 10);
+                UI.closeEvent('Fled bandits');
+            } else if (action.indexOf('CACHE_TAKE_') === 0) {
+                const parts = action.replace('CACHE_TAKE_', '').split('_');
+                const cacheQty = parseInt(parts[parts.length-1]);
+                const cacheItem = parts.slice(0, parts.length-1).join('_');
+                if (p.getFreeCapacity() >= cacheQty * CONSTANTS.PROPS[cacheItem].w) {
+                    p.inventory[cacheItem] += cacheQty;
+                    UI.closeEvent('Found '+cacheQty+' '+cacheItem);
+                } else { UI.closeEvent('No room in wagon'); }
+            } else if (action === 'CACHE_LEAVE') {
+                UI.closeEvent('Left it behind');
+            } else if (action === 'FED_SUBMIT') {
+                p.inventory.PEYOTE = 0; p.updateRep('FED', -5);
+                UI.closeEvent('Contraband seized');
+            } else if (action === 'FED_BRIBE') {
+                if (p.silver >= 100) { p.silver -= 100; UI.closeEvent('Bribed patrol'); }
+                else { UI.triggerFlash('Not enough silver'); }
+            } else if (action === 'FED_DETOUR') {
+                p.inventory.WATER = Math.max(0, p.inventory.WATER - 8);
+                p.wagonCondition = Math.max(0, p.wagonCondition - 15);
+                UI.closeEvent('Detoured around');
+            } else if (action === 'FED_CLEAN') {
+                p.updateRep('FED', 2);
+                UI.closeEvent('Clean inspection');
+            } else if (action === 'ROUGH_SLOW') {
+                p.inventory.WATER = Math.max(0, p.inventory.WATER - 3);
+                UI.closeEvent('Picked through');
+            } else if (action === 'ROUGH_FAST') {
+                if (Math.random() < 0.4) {
+                    p.degradeCondition(2.0);
+                    UI.closeEvent('Rough passage (damage)');
+                } else {
+                    UI.closeEvent('Barreled through');
+                }
+            }
+            StorageSys.triggerAutoSave();
+        },
+
+        resolveGateCheck(action) {
+            if (action === 'CLEAN') {
+                UI.toggleModal('modalEvent', false); UI.triggerFlash('Inspection passed'); UI.openMarket();
+            } else if (action === 'SUBMIT') {
+                Game.player.inventory.PEYOTE = 0; Game.player.updateRep('FED', -10);
+                if (Game.player.silver >= 300) Game.player.silver -= 300; else { Game.player.debt += (300 - Game.player.silver); Game.player.silver = 0; }
+                UI.toggleModal('modalEvent', false); UI.triggerFlash('Contraband seized + fined'); UI.openMarket();
+            } else if (action === 'BRIBE') {
+                if (Game.player.silver >= 200) { Game.player.silver -= 200; UI.toggleModal('modalEvent', false); UI.triggerFlash('Bribed guard'); UI.openMarket(); }
+                else { UI.triggerFlash('Not enough silver'); }
+            } else if (action === 'TURN_BACK') {
+                Game.player.inventory.WATER = Math.max(0, Game.player.inventory.WATER - 15);
+                UI.toggleModal('modalEvent', false); UI.triggerFlash('Turned back'); Game.setState('MAP'); UI.setBottomStatus('Tap a destination to travel.');
+            }
+            StorageSys.triggerAutoSave();
+        }
+    };
+
+    // BOOT
+    window.onload = function() { Game.init(); };
+</script>
+</body>
+</html>
